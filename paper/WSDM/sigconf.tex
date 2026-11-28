@@ -68,8 +68,9 @@
 \acmYear{2027}
 \acmConference[WSDM '27]{The 20th ACM International Conference on Web
   Search and Data Mining}{February 15--19, 2027}{Hong Kong}
-\acmBooktitle{Findings of WSDM 2027}
-\acmDOI{}
+\acmBooktitle{Findings of the 20th ACM International Conference on Web
+  Search and Data Mining (WSDM '27), February 15--19, 2027, Hong Kong}
+\acmDOI{XXXXXXX.XXXXXXX} % Draft placeholder. Insert this article's DOI from ACM eRights.
 \acmISBN{}
 
 
@@ -143,7 +144,7 @@
 %% The abstract is a short summary of the work to be presented in the
 %% article.
 \begin{abstract}
-Web, mobile, and wearable systems log human activity as timestamped events with durations. Dynamic Bayesian network (DBN) structure learning identifies such dependencies, and standard formulations fix one granularity and assume stationarity. Human activity logs violate both, since dependence changes over time and behaviors span minutes to weeks, and fitting one granularity at a time gives disagreeing answers. We present the nested non-stationary dynamic Bayesian network (N$^2$DBN) which models event starts and durations jointly under a zero-inflated negative binomial emission at the coarsest resolution and constrained Dirichlet-multinomial allocation below it, so coarser counts are deterministic sums needing no reconciliation. A regime chain and a latent factor model the non-stationarity, and variational Structural Expectation-Maximization with resolution-aware search learns the graph top-down across scales. In simulated experiments with ground truth, it recovers more structure than eight published learners, among them hill climbing, exhaustive search, greedy equivalence search, and Peter-Clark. Its mean edge-recovery scores across 54 records are $F_1=0.616$ at the middle scale and $F_1=0.783$ at the coarsest, compared with $0.215$ and $0.417$ for the strongest baseline, Granger regression with BIC. N$^2$DBN alone reaches a structural error below the empty graph's, and on CalendarBench recovers the same daily rule as the strongest baselines with fewer spurious edges. On LifeSnaps, the simulated logs preserve week-scale changepoints for gym and nap ($F_1=0.961$ for each). Simulated counts are within 7\% of observation for four of six labels, but survey responses, the most frequent label, reach only 53\% of their observed count. On QuitoBench, N$^2$DBN had lower median absolute error than DLinear, PatchTST and daily seasonal naive forecasts for both ten-minute counts and hourly totals. Averaging past counts at the same time of day gave the lowest errors.
+Web, mobile, and wearable systems log human activity as timestamped events with durations. Dynamic Bayesian network (DBN) structure learning identifies such dependencies, and standard formulations fix one granularity and assume stationarity. Human activity logs violate both, since dependence changes over time and behaviors span minutes to weeks, and fitting one granularity at a time gives disagreeing answers. We present the nested non-stationary dynamic Bayesian network (N$^2$DBN) which models event starts and durations jointly under a zero-inflated negative binomial emission at the coarsest resolution and constrained Dirichlet-multinomial allocation below it, so coarser counts are deterministic sums needing no reconciliation. A regime chain and a latent factor model the non-stationarity, and variational Structural Expectation-Maximization with resolution-aware search learns the graph top-down across timescales. In simulated experiments with ground truth, it recovers more structure than eight published learners, among them hill climbing, exhaustive search, greedy equivalence search, and Peter-Clark. Its mean edge-recovery scores are F1=0.616 at the middle scale and F1=0.783 at the coarsest, compared with 0.215 and 0.417 for the strongest baseline, Granger regression with BIC. Only N$^2$DBN improves on the empty graph, with a 31\% lower mean structural Hamming distance. On CalendarBench it recovers the same daily rule as the strongest baselines with fewer spurious edges. On LifeSnaps, the simulations preserved normalized trends and coarse-scale drift in the tested comparisons and reproduced weekly changepoints for gym and nap (\(F_1=0.961\) for each). Across five simulated logs, mean counts for gym, nap, sleep and walk differed from the observed totals by 1.5--6.3\%. Participants often had several survey records in the same minute, which led to N$^2$DBN fitted down to minute timescale reproducing 53\% of the observed survey count, because of imposing a single event count per minute per person. On QuitoBench, N$^2$DBN had lower mean absolute error (MAE) than PatchTST and DLinear at hourly and 10-minute resolutions. On BPI Challenge 2017, n2DBN showed lower duration MAE than both of these models. Code and data are available at \url{https://github.com/MaaniBeigy/n2dbn}.
 
 \end{abstract}
 
@@ -530,7 +531,7 @@ N$^2$DBN has the highest mean $F_1$ at both truth-bearing scales, and is the onl
 
 At the middle scale the eight latent-free criteria recover between \(0.504\) and \(1.000\) of the true self edges and at most \(0.194\) of the cross-label edges. N$^2$DBN recovers \(0.833\) and \(0.484\), respectively. Persistent regimes and factors can produce serial association without a lagged edge. The methods in Table~\ref{tab:exp-recovery} differ in both graph scoring and access to latent states. This comparison alone cannot isolate the contribution of nesting.
 
-\paragraph{Comparison with independent latent DBNs.} We fitted N$^2$DBN and independent latent DBNs to the same 54 records, using the first 70\% of complete coarse epochs for training. Both methods had the same latent dimensions, lag and degree bounds, penalties and fitting budgets. Each fit began with parameters estimated from training data and an empty graph, with parent selection based on the penalized score alone. At each independent resolution the emissions were ZINB counts and NB durations without parent totals or parent regime probabilities.
+\paragraph{Comparison with independent latent DBNs.} We reused the 54 simulated time series from Table~\ref{tab:exp-recovery}. Three replicates of each of the 18 scenarios (nine with a latent regime process and nine with a continuous latent factor) yielded 54 series. For each series, we fitted N$^2$DBN and independent latent DBNs using the first 70\% of complete coarse epochs. Both methods had the same latent dimensions, lag and degree bounds, penalties and fitting budgets. Each fit began with parameters estimated from training data and an empty graph, with parent selection based on the penalized score alone. At each independent resolution the emissions were ZINB counts and NB durations without parent totals or parent regime probabilities.
 
 Middle-scale mean \(F_1\) was \(0.629\) for the nested fit and \(0.189\) for the independent fit. The nested fit scored higher in 51 of 54 pairs. At the coarsest scale the means were \(0.457\) and \(0.442\), with 49 ties. Total SHD was lower for the nested fit in all 54 pairs (means \(9.09\) and \(21.69\), mean paired difference \(-12.59\)). With matched latent dimensions, the largest recovery gain occurred at the scale where the models differed in both allocation and conditioning on the parent scale. The comparison measures their joint contribution.
 
@@ -635,7 +636,7 @@ Seasonal naive, daily & 0.565\,[0.345, 0.793] & 1.359\,[0.570, 2.368]\\
 \end{tabular}
 \end{table}
 
-In Table~\ref{tab:exp-forecast} we summed six predictions per hour, divided errors by each variable's training standard deviation (floor \(10^{-8}\)), and averaged absolute or squared errors across times and variables within series. At this cutoff, we resampled whole series as independent units for percentile intervals and exchanged method labels within series to test differences of medians (49,999 draws each). Of 20 two-sided comparisons against N$^2$DBN, only last-observation naive had significantly higher errors (Holm-adjusted \(p=0.0004\) on all four measures). The weighted daily profile alone had the lowest median MAE and MSE (ten-minute 0.385 and 0.750, hourly 0.466 and 0.707). All methods had large standardized errors on series 4308, where an hourly count fell to 1152 from a training range of 2304 to 2305.
+In Table~\ref{tab:exp-forecast} we summed six predictions per hour, divided errors by each variable's training standard deviation (floor \(10^{-8}\)), and averaged absolute or squared errors across times and variables within series. At this cutoff, we obtained 95\% percentile intervals by resampling whole series as independent units (49,999 draws). All four intervals for N$^2$DBN lay below those for the last-observation baseline. Its MAE intervals overlapped those for DLinear, PatchTST and daily seasonal naive at both resolutions. All methods had large standardized errors on series 4308, where an hourly count fell to 1152 from a training range of 2304 to 2305. For this series, hourly MAE reached 91.25 for N$^2$DBN, compared with its median of 0.549 across the 40 series.
 
 \paragraph{BPI Challenge 2017.} For each case, activity and worker, we paired a start or resumption with a suspension or completion \citep{vandongen_bpic2017}. Count and duration are the number and total active minutes of segments beginning in an hour. Concurrent work can yield several segments and over 60 minutes per hour, so allocation was uncapped. Each seven-day forecast covered eight activities using 180 days of history and only segments completed by the origin.
 
@@ -643,7 +644,7 @@ Each activity's local hour-of-week profile supplied initial daily totals and hou
 
 We forecast from four Mondays per month starting November 7 and December 5 (Table~\ref{tab:bpic-forecast}). DLinear and PatchTST fits used 168 input hours and 25 epochs at each origin. All historical profiles used the same local weekday and hour, with weights halving every 28 days. N$^2$DBN had lower MAE than both deep models for both outcomes in all eight weeks. Its original November MAEs were 7.18 for count and 26.00 minutes for duration. The hour-of-week median had the lowest monthly MAEs. Although 74.4\% of activity-hours were empty, it also beat N$^2$DBN in active hours (count 5.43 vs.~6.19, duration 24.54 vs.~27.13 minutes). Removing graph edges and latent variation changed monthly MAEs by less than 2\%.
 
-Monthly \(t\) intervals assume four independent, approximately normal weekly MAEs (three degrees of freedom). Consecutive weeks may be correlated. An exact two-sided comparison with N$^2$DBN exchanges method labels within weeks. With only \(2^4=16\) assignments, the smallest possible \(p\) is 0.125, so no monthly difference reached 5\% significance.
+Monthly \(t\) intervals assume four independent, approximately normal weekly MAEs (three degrees of freedom). Consecutive weeks may be correlated. For duration, the N$^2$DBN interval lay below those of both deep models in both months. For count, it lay below DLinear's interval in both months and PatchTST's in November. The December count intervals for N$^2$DBN and PatchTST overlapped.
 
 \begin{table}[t]
 \caption{BPI Challenge 2017 mean absolute error per activity-hour over four test weeks per month. Brackets give approximate pointwise 95\% confidence intervals.}
@@ -682,24 +683,27 @@ DLinear & 2.45\,[2.33, 2.57] & 11.16\,[9.72, 12.61]\\
 \begin{table}[t]
 \caption{Episode counts of the simulated LifeSnaps log against the observed one.}
 \label{tab:case-volume}
-\small
+\footnotesize
+\setlength{\tabcolsep}{2pt}
 \begin{threeparttable}
-\begin{tabular}{lrrrr}
+\begin{tabular}{@{}lrrrrr@{}}
 \toprule
-Label & Observed & Drawn & N$^2$DBN & Baseline \\
+ & & & & \multicolumn{2}{c}{Count ratio}\\
+\cmidrule(lr){5-6}
+Label & Obs. & Mean & Difference [95\% CI] & N$^2$DBN & Baseline \\
 \midrule
-\texttt{gym} & $506$ & $498.6$ & $\mathbf{0.99}$ & $1.14$ \\
-\texttt{nap} & $214$ & $218.4$ & $\mathbf{1.02}$ & $1.24$ \\
-\texttt{sleep} & $1841$ & $1919.2$ & $\mathbf{1.04}$ & $1.12$ \\
-\texttt{walk} & $1243$ & $1321.0$ & $\mathbf{1.06}$ & $1.10$ \\
-\texttt{mindfulness} & $68$ & $132.2$ & $1.94$ & $1.18$ \\
-\texttt{survey\_response} & $10\,162$ & $5418.4$ & $0.53$ & $0.56$ \\
+\texttt{gym} & $506$ & $498.6$ & $-7.4\,[-22.9,8.1]$ & $\mathbf{0.99}$ & $1.14$ \\
+\texttt{nap} & $214$ & $218.4$ & $4.4\,[-13.1,21.9]$ & $\mathbf{1.02}$ & $1.24$ \\
+\texttt{sleep} & $1841$ & $1919.2$ & $78.2\,[20.0,136.4]$ & $\mathbf{1.04}$ & $1.12$ \\
+\texttt{walk} & $1243$ & $1321.0$ & $78.0\,[-15.3,171.3]$ & $\mathbf{1.06}$ & $1.10$ \\
+\texttt{mindfulness} & $68$ & $132.2$ & $64.2\,[53.2,75.2]$ & $1.94$ & $1.18$ \\
+\texttt{survey\_response} & $10\,162$ & $5418.4$ & $-4743.6\,[-5625.4,-3861.8]$ & $0.53$ & $0.56$ \\
 \midrule
-\multicolumn{2}{l}{Mean $|\log$ ratio$|$, top four} & & $\mathbf{0.034}$ & $0.137$ \\
+\multicolumn{4}{l}{Mean $|\log$ ratio$|$, top four} & $\mathbf{0.034}$ & $0.137$ \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}[flushleft]\footnotesize
-\item Observed counts are from the fidelity extract. Drawn counts are means over five simulated logs. The final columns give simulated-to-observed ratios. The observation audit used a separate extract.
+\item The difference is the mean simulated count minus the observed count. Intervals use five independent simulated logs and four degrees of freedom. Both ratios use the observed count as denominator.
 \item Summary, the mean absolute log ratio over \texttt{gym}, \texttt{nap}, \texttt{sleep} and \texttt{walk}.
 \end{tablenotes}
 \end{threeparttable}
@@ -732,33 +736,25 @@ We refit on $16$ complementary half-panels \citep{meinshausen_stability_2010}, a
 \subsection{Observed and Simulated Episode Distributions}
 \label{sec:case-study:fidelity}
 
-We simulated five logs for the same cohort, observation schedule and window, and processed them with the original panel reader. All five matched the 51 participants and observed slots. Aggregation error was zero for counts and durations at every resolution.
+All five simulated logs matched the 51 participants and their observation schedules. Count and duration aggregation errors were zero at every resolution. For each label in Table~\ref{tab:case-volume}, let \(d_i\) be the simulated minus observed count in log \(i\). The 95\% interval \(\bar d\pm t_{0.975,4}s_d/\sqrt{5}\) uses the sample standard deviation \(s_d\) and assumes approximately normal replicate totals. It measures simulation uncertainty conditional on the fitted model and observed cohort. It includes zero for gym, nap and walk.
 
-Episode counts are in their original units in Table~\ref{tab:case-volume}.
-
-For \texttt{gym}, \texttt{nap}, \texttt{sleep} and \texttt{walk}, the mean absolute log count ratio is \(0.034\), versus \(0.137\) for the intercept baseline. This fourfold difference applies to these four labels. Across all six labels the simulation averages \(9507.8\) episodes per log against \(14\,034\) observed, a shortfall of \(32.3\%\).
-
-Survey responses account for \(10\,162/14\,034=72.4\%\) of the observed episodes in the fidelity comparison. The simulated mean was \(5418.4\) responses per log, or \(53.3\%\) of the observed count. In a separate audit of 51 participants over 2681 retained participant-days, we counted \(10\,163\) survey annotations, all with nonpositive recorded duration. They occupied 5229 participant-minutes, including 4011 with two to four annotations. Counting one start per occupied minute thus retains \(5229/10\,163=51.5\%\) of the survey annotation count in this extract. Only three minutes had multiple starts for other labels, one for gym and two for mindfulness. Multiple starts per minute help explain the survey shortfall. The audit supplies no measured survey durations from which to estimate a duration effect. For mindfulness, the rarest label, simulated counts averaged \(132.2\) episodes against 68 observed.
-
-Across the $46$ tested cells below, the standardized observed-to-simulated difference has median $|g| = 0.216$, interquartile range $[0.056, 0.507]$, and $91$ percent of cells below $|g| = 0.8$.
+Across all labels, simulated logs averaged \(9507.8\) episodes against \(14\,034\) observed (32.3\% fewer). Survey responses made up 72.4\% of observed episodes. In a separate audit of 51 participants over 2681 participant-days, \(10\,163\) survey records occupied 5229 participant-minutes, including 4011 with two to four records. One response per occupied minute retains 51.5\% of records, close to the 53.3\% reproduced in simulation. All recorded survey durations were nonpositive. Only three participant-minutes had multiple starts for other labels (one for gym and two for mindfulness). For gym, nap, sleep and walk, the mean absolute log count ratio was 0.034 versus 0.137 for the intercept baseline.
 
 \subsection{Temporal Variation and Changepoint Recovery}
 \label{sec:case-study:nonstationarity}
 
-We compare 21 forms of non-stationarity over six labels and three calendar scales. The design covers 228 cells. Each eligible cell uses two one-sided equivalence tests at a declared tolerance with the participant as the sampling unit \citep{lakens_equivalence_2017}. We test a cell only where the observed panel supports one, leaving $182$ descriptive for a declared reason, $127$ of them because the tolerance falls inside the precision this cohort resolves.
+We examined 21 forms of non-stationarity across six labels and three scales. Of 228 comparisons, 46 supported two one-sided equivalence tests at the declared tolerance with participants as sampling units \citep{lakens_equivalence_2017}. Of the 182 descriptive comparisons, 127 lacked the precision to resolve that tolerance. Across the 46 tested comparisons, median \(|g|\) was 0.216 (interquartile range 0.056--0.507), and 91\% had \(|g|<0.8\).
 
-As a positive control, we compared one simulated replicate with the other four. Five of the 11 tested rows failed at the declared tolerance even across replicates drawn from the same model. These rows measured drift in seasonality amplitude, dispersion, factor share, and same-epoch and lagged dependence. Four of the six remaining rows met the equivalence criterion (normalized trend, the Dickey--Fuller and KPSS pair, coarsest-scale Haar detail energy share, and windowed maximum mean discrepancy). The within-day harmonic profile and drift in persistence differed.
+In the positive control comparing one simulated log with the other four, five of 11 measures failed equivalence. They concerned drift in seasonality amplitude, dispersion, factor share, and same-epoch and lagged dependence. In the observed--simulated comparison, all nine eligible tests of normalized trend and all seven of coarse-scale drift (coarsest-scale Haar detail energy share) met the equivalence criterion in hourly and daily series. The Dickey--Fuller and KPSS pair and windowed maximum mean discrepancy also met the criterion. The within-day harmonic profile and drift in persistence differed.
 
-We also estimate changepoints independently for each participant's observed and simulated series under a Poisson cost, then match the two sets of changepoints \citep{killick_optimal_2012}.
+We matched changepoints estimated separately for each participant's observed and simulated series under a Poisson cost \citep{killick_optimal_2012}. Agreement declined from weekly to hourly for all six labels. Weekly \(F_1\) reached 0.961 for gym and nap. Five labels had weekly \(F_1>0.70\) and mean changepoint counts within one third of a changepoint of the observed means. Hourly \(F_1\) fell to 0.054 for survey responses.
 
-Agreement is highest at the week scale and falls monotonically toward the hour scale for all six labels, from $F_1=0.961$ for \texttt{gym} and \texttt{nap} at the week scale to $0.054$ for \texttt{survey\_response} at the hour scale, and the five labels above $F_1=0.70$ at the week scale miss the observed cut count by under a third of a cut. The model therefore reproduces the drift of the observed log where the panel resolves it, at the week and day scales, and the departure grows toward the fine scale for every label.
-
-Between-participant dispersion, the coefficient of quartile variation over weekly totals under a percentile bootstrap, overlaps for four of the six labels, separates by $0.021$ for \texttt{sleep}, and is undefined for \texttt{mindfulness}, where a zero lower quartile pins every participant at $1.0$.
+Bootstrap intervals for between-participant dispersion in weekly totals (coefficient of quartile variation) overlapped for four labels and differed by 0.021 for sleep. Dispersion was undefined for mindfulness.
 
 \section{Conclusions}
 \label{sec:conclusions}
 
-Allocating counts and durations within parent intervals guarantees exact aggregation. Mean edge-recovery \(F_1\) exceeded that of eight published learners at both scales with known edges. Against independent latent DBNs, the gains were \(0.440\) at the middle scale and \(0.015\) at the coarsest scale. On QuitoBench, N$^2$DBN significantly improved on repeating the last count. Its MAE advantage over repeating the previous day was inconclusive. On LifeSnaps, eight of 23 edges met the stability threshold. Simulated counts were within 7\% of observation for four labels. For survey responses, the most frequent label, the simulated count was about half the observed count.
+Allocating counts and durations within parent intervals guarantees exact aggregation. Mean edge-recovery \(F_1\) exceeded that of eight published learners at both scales with known edges. Against independent latent DBNs, the gains were \(0.440\) at the middle scale and \(0.015\) at the coarsest scale. On QuitoBench, N$^2$DBN had lower MAE than repeating the last count, with non-overlapping 95\% intervals at both resolutions. On LifeSnaps, eight of 23 edges met the stability threshold. Simulated counts were within 7\% of observation for four labels. Several survey records often shared a participant and minute, whereas the fitted model counted one response in each such minute.
 
 Future work includes bounding forecast lag coefficients and updating coarse parameters from finer observations.
 

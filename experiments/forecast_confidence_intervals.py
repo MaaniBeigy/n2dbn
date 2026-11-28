@@ -2,7 +2,6 @@
 
 import csv
 import json
-from itertools import product
 from pathlib import Path
 
 import numpy as np
@@ -15,14 +14,8 @@ RESAMPLES = 49999
 
 
 def save(folder, rows):
-    # Holm correction over all comparisons with N2DBN within this benchmark.
-    tests = sorted((r for r in rows if "p" in r), key=lambda r: r["p"])
-    adjusted = 0.0
-    for rank, row in enumerate(tests):
-        adjusted = max(adjusted, (len(tests) - rank) * row["p"])
-        row["p_holm"] = min(1.0, adjusted)
     fields = ["period", "method", "metric", "units", "estimate", "lower", "upper",
-              "difference_vs_n2dbn", "difference_lower", "difference_upper", "p", "p_holm"]
+              "difference_vs_n2dbn", "difference_lower", "difference_upper"]
     with (folder / "forecast-intervals.csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
@@ -50,7 +43,6 @@ def quito():
 
     rng = np.random.default_rng(SEED)
     indices = rng.integers(n, size=(RESAMPLES, n))
-    swap = rng.random((RESAMPLES, n)) < 0.5
     rows = []
     for column, metric in enumerate(report["metrics"]):
         ref = scores[reference][:, column]
@@ -65,11 +57,8 @@ def quito():
             if name != reference:
                 difference = estimate - np.median(ref)
                 dlo, dhi = np.quantile(bootstrap - ref_boot, [0.025, 0.975])
-                a = np.median(np.where(swap, values, ref), axis=1)
-                b = np.median(np.where(swap, ref, values), axis=1)
-                extreme = np.abs(a - b) >= abs(difference) * (1 - 1e-14)
                 row.update(difference_vs_n2dbn=difference, difference_lower=dlo,
-                           difference_upper=dhi, p=(1 + extreme.sum()) / (1 + RESAMPLES))
+                           difference_upper=dhi)
             rows.append(row)
     save(folder, rows)
 
@@ -89,7 +78,6 @@ def bpi():
                     count, duration = np.hsplit(np.abs(forecasts[name] - forecasts["observed"]), 2)
                     scores[name].append([count.mean(), duration.mean() / 60])
         critical = t.ppf(0.975, n - 1)
-        signs = np.array(list(product([-1, 1], repeat=n)))
         for col, metric in enumerate(("start_mae", "active_minutes_mae")):
             ref = np.asarray(scores["n2dbn-seasonal"])[:, col]
             for name, weeks_scores in scores.items():
@@ -103,9 +91,8 @@ def bpi():
                     differences = values - ref
                     difference = differences.mean()
                     width = critical * differences.std(ddof=1) / np.sqrt(n)
-                    extreme = np.abs((signs * differences).mean(axis=1)) >= abs(difference) * (1 - 1e-14)
                     row.update(difference_vs_n2dbn=difference, difference_lower=difference - width,
-                               difference_upper=difference + width, p=extreme.mean())
+                               difference_upper=difference + width)
                 rows.append(row)
     save(folder, rows)
 

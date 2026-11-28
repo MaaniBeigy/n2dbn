@@ -39,7 +39,7 @@ Run a service with `docker compose run --rm SERVICE`. Set `JOBS` to choose the n
 
 For the selected N²DBN fit, the eligible delays were 1, 6 and 144 ten-minute intervals, 1 and 24 hours, and 1 day, with one parent allowed per target. Both deep models used 144 input intervals, a batch size of 16 and 25 epochs. The selected time-of-day mean averaged historical counts at each of the 144 clock times separately, halving the weight every two days.
 
-Run `python experiments/forecast_confidence_intervals.py` from the repository root to reproduce the intervals in Tables 3 and 4 from the archived predictions. Each benchmark's `forecast-intervals.csv` also gives paired differences (baseline error minus N²DBN error), pointwise 95% intervals, and raw and Holm-adjusted two-sided permutation p-values. A positive difference favors N²DBN.
+Run `python experiments/forecast_confidence_intervals.py` from the repository root to reproduce the intervals in Tables 3 and 4 from the archived predictions. Each benchmark's `forecast-intervals.csv` also gives paired differences (baseline error minus N²DBN error) and their pointwise 95% intervals. A positive difference favors N²DBN.
 
 ## Forecasting workflow starts and active time
 
