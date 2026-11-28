@@ -355,7 +355,8 @@ class TopDownSEM:
         self.estep.lag_budget = lags
         self.mstep.lag_budget = lags
         if self.do_structure:
-            history.support = data_ledger(data, lags)
+            choice_counts = [len(self.sstep.lag_choices(k)) for k in range(1, K + 1)]
+            history.support = data_ledger(data, choice_counts)
             unsupported = refused_scales(history.support)
             if self.require_support:
                 refused = unsupported

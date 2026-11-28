@@ -1066,6 +1066,8 @@ class SStep:
                     as lagged edges at a scale that holds none.
     max_indegree  : maximum |P_{k,ℓ}|; int, or {scale: int} for per-scale budgets
     max_lag       : largest lag in the candidate set; int, or {scale: int}.
+    candidate_lags: optional delays per scale. By default every delay through
+                    max_lag is eligible.
                     A search space narrower than the data-generating one caps
                     recall no matter how good the score is, so keep these in
                     step with the scenario (`EvaluationProtocol` does this
@@ -1101,10 +1103,18 @@ class SStep:
         n_perm: int = 16,
         perm_quantile: float = 0.95,
         seed: int = 0,
+        candidate_lags: Optional[Dict[int, Sequence[int]]] = None,
     ) -> None:
         self.lam = lam
         self.max_indegree = max_indegree
         self.max_lag = max_lag
+        self.candidate_lags = dict(candidate_lags or {})
+        for k, lags in self.candidate_lags.items():
+            if not lags or any(
+                not isinstance(d, int) or not 1 <= d <= self._per_scale(max_lag, k)
+                for d in lags
+            ):
+                raise ValueError(f"Invalid candidate lags at scale {k}: {lags}")
         self.search = search
         self.exact_budget = exact_budget
         self.population = population
@@ -1129,6 +1139,12 @@ class SStep:
         if isinstance(value, (list, tuple)):
             return int(value[k - 1])
         return int(value)
+
+    def lag_choices(self, k: int) -> Sequence[int]:
+        """Return the candidate delays at one scale."""
+        if k in self.candidate_lags:
+            return sorted(set(self.candidate_lags[k]))
+        return range(1, self._per_scale(self.max_lag, k) + 1)
 
     # ------------------------------------------------------------------
     def _lam_effective(self, T: int, k: Optional[int] = None) -> float:
@@ -1197,10 +1213,15 @@ class SStep:
         max_lag = self._per_scale(self.max_lag, k)
         max_indegree = self._per_scale(self.max_indegree, k)
 
-        # Candidate edges: (src_ell, lag) for src_ell in L, lag in 1..max_lag
         candidates: List[LagKey] = [
-            (src, d) for src in range(L) for d in range(1, max_lag + 1)
+            (src, d) for src in range(L) for d in self.lag_choices(k)
         ]
+        if k in self.candidate_lags and any(
+            d not in self.candidate_lags[k]
+            for parents in params.parent_sets.values()
+            for _, d in parents
+        ):
+            raise ValueError(f"The initial graph contains an excluded lag at scale {k}")
 
         # Every parent set here is scored on one row set, eroded by the budget
         # the search declared.  Two sets scored on different rows are two

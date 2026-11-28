@@ -122,12 +122,11 @@ services:
       --algorithms hc-bic,exhaustive,hc-aic,granger,hc-bdeu,hc-k2,dynotears,tree
       --budget-seconds ${BUDGET_SECONDS:-86400} --output-dir results/paper/calendarbench-structure-baselines
 
-  quito-traffic-forecast:
+  quito-ten-minute-forecast:
     <<: *data
     command: >-
-      python -m experiments.exp19_quito_forecast --panel min --split ${SPLIT:-cutoff}
-      --limit ${LIMIT:-40} --device cpu --horizon-blocks 2 --score-units 6
-      --output-dir results/paper/quito-traffic-forecast
+      python -m experiments.quito_ten_minute_forecast
+      --workers ${JOBS:-4} --output-dir results/paper/quito-ten-minute-forecast
 
   bpic2017-workflow-forecast:
     <<: *data
@@ -136,12 +135,12 @@ services:
       --input data/bpic2017/workflow.xes.gz
       --output-dir results/paper/bpic2017-workflow-forecast
 
-  quito-forecast-reconciliation:
+  bpic2017-seasonal-structure-forecast:
     <<: *data
     command: >-
-      python -m experiments.exp19_quito_forecast --compare-reconciliation
-      --panel min --split ${SPLIT:-cutoff} --limit ${LIMIT:-40} --device cpu
-      --horizon-blocks 2 --score-units 6 --output-dir results/paper/quito-forecast-reconciliation
+      python -m experiments.bpic2017_seasonal_structure_forecast
+      --input data/bpic2017/workflow.xes.gz
+      --output-dir results/paper/bpic2017-seasonal-structure-forecast
 
   lifesnaps-observation-audit:
     <<: *data

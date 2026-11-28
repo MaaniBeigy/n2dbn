@@ -62,26 +62,15 @@
   \providecommand\BibTeX{{%
     Bib\TeX}}}
 
-%% Rights management information.  This information is sent to you
-%% when you complete the rights form.  These commands have SAMPLE
-%% values in them; it is your responsibility as an author to replace
-%% the commands and values with those provided to you when you
-%% complete the rights form.
-\setcopyright{acmlicensed}
-\copyrightyear{2018}
-\acmYear{2018}
-\acmDOI{XXXXXXX.XXXXXXX}
-%% These commands are for a PROCEEDINGS abstract or paper.
-\acmConference[Conference acronym 'XX]{Make sure to enter the correct
-  conference title from your rights confirmation email}{June 03--05,
-  2018}{Woodstock, NY}
-%%
-%%  Uncomment \acmBooktitle if the title of the proceedings is different
-%%  from ``Proceedings of ...''!
-%%
-%%\acmBooktitle{Woodstock '18: ACM Symposium on Neural Gaze Detection,
-%%  June 03--05, 2018, Woodstock, NY}
-\acmISBN{978-1-4503-XXXX-X/2018/06}
+%% Draft metadata. For publication, replace this block with the exact
+%% LaTeX commands from the ACM rights confirmation for this Findings paper.
+\setcopyright{none}
+\acmYear{2027}
+\acmConference[WSDM '27]{The 20th ACM International Conference on Web
+  Search and Data Mining}{February 15--19, 2027}{Hong Kong}
+\acmBooktitle{Findings of WSDM 2027}
+\acmDOI{}
+\acmISBN{}
 
 
 %%
@@ -154,7 +143,7 @@
 %% The abstract is a short summary of the work to be presented in the
 %% article.
 \begin{abstract}
-Web, mobile, and wearable systems log human activity as timestamped events with durations. Dynamic Bayesian network (DBN) structure learning identifies such dependencies, and standard formulations fix one granularity and assume stationarity. Human activity logs violate both, since dependence changes over time and behaviors span minutes to weeks, and fitting one granularity at a time gives disagreeing answers. We present the nested non-stationary dynamic Bayesian network (N$^2$DBN) which models event starts and durations jointly under a zero-inflated negative binomial emission at the coarsest resolution and constrained Dirichlet-multinomial allocation below it, so coarser counts are deterministic sums needing no reconciliation. A regime chain and a latent factor model the non-stationarity, and variational Structural Expectation-Maximization with resolution-aware search learns the graph top-down across scales. In simulated experiments with ground truth, it recovers more structure than eight published learners, among them hill climbing, exhaustive search, greedy equivalence search, and Peter-Clark. Its mean edge-recovery scores across 54 records are $F_1=0.616$ at the middle scale and $F_1=0.783$ at the coarsest, compared with $0.215$ and $0.417$ for the strongest baseline, Granger regression with BIC. N$^2$DBN alone reaches a structural error below the empty graph's, and on a declared-pattern benchmark matches them with far fewer spurious edges. On LifeSnaps, the simulated logs preserve week-scale changepoints for gym and nap ($F_1=0.961$ for each). Simulated counts are within 7\% of observation for four of six labels, but survey responses, the most frequent label, reach only 53\% of their observed count. On QuitoBench, the nested point forecasts agree across resolutions. Their median hourly absolute error exceeds those of seasonal persistence, DLinear and PatchTST, and a small number of series have large errors.
+Web, mobile, and wearable systems log human activity as timestamped events with durations. Dynamic Bayesian network (DBN) structure learning identifies such dependencies, and standard formulations fix one granularity and assume stationarity. Human activity logs violate both, since dependence changes over time and behaviors span minutes to weeks, and fitting one granularity at a time gives disagreeing answers. We present the nested non-stationary dynamic Bayesian network (N$^2$DBN) which models event starts and durations jointly under a zero-inflated negative binomial emission at the coarsest resolution and constrained Dirichlet-multinomial allocation below it, so coarser counts are deterministic sums needing no reconciliation. A regime chain and a latent factor model the non-stationarity, and variational Structural Expectation-Maximization with resolution-aware search learns the graph top-down across scales. In simulated experiments with ground truth, it recovers more structure than eight published learners, among them hill climbing, exhaustive search, greedy equivalence search, and Peter-Clark. Its mean edge-recovery scores across 54 records are $F_1=0.616$ at the middle scale and $F_1=0.783$ at the coarsest, compared with $0.215$ and $0.417$ for the strongest baseline, Granger regression with BIC. N$^2$DBN alone reaches a structural error below the empty graph's, and on CalendarBench recovers the same daily rule as the strongest baselines with fewer spurious edges. On LifeSnaps, the simulated logs preserve week-scale changepoints for gym and nap ($F_1=0.961$ for each). Simulated counts are within 7\% of observation for four of six labels, but survey responses, the most frequent label, reach only 53\% of their observed count. On QuitoBench, N$^2$DBN had lower median absolute error than DLinear, PatchTST and daily seasonal naive forecasts for both ten-minute counts and hourly totals. Averaging past counts at the same time of day gave the lowest errors.
 
 \end{abstract}
 
@@ -219,7 +208,7 @@ Web, mobile, and wearable systems log human activity as timestamped events with 
 
 \section{Introduction}
 \label{sec:introduction}
-A behavioral event log records the start times and durations of labeled activity episodes, such as user interactions with mobile applications, website visits, or periods of physical activity captured by wearable sensors. The structure that emerges from such a log depends on the temporal lens through which we examine it. At the scale of minutes, we observe individual episode onsets. At the scale of hours, the same data are more naturally characterized by episode counts and the total time spent in each activity. At the scale of days or weeks, the log reveals broader behavioral patterns, such as non-stationary behavior including trends and seasonal effects, while abstracting away most fine-grained temporal detail. Therefore, by examining the same event log from different temporal perspectives, we can observe distinct patterns at different timescales. Each coarser temporal view must be an aggregation of a finer one, resulting in a nested hierarchy of mutually consistent temporal scales.
+A behavioral event log records the start times and durations of labeled activities, such as mobile application use, website visits and physical activity recorded by wearable sensors. Minute-level records distinguish individual onsets. Hourly counts and durations summarize how often each activity occurred and how long it lasted. Daily and weekly totals can reveal trends and seasonal variation. Across these resolutions, the counts and durations in each coarse interval must equal the sums over its finer intervals.
 
 \begin{figure}[h]
   \centering
@@ -257,12 +246,12 @@ Temporal hierarchies aggregate one series over nonoverlapping intervals and comb
 \section{Preliminaries}
 \label{sec:preliminaries}
 
-Here, we introduce the notation and constraints used to formulate the problem of learning behavioral dynamics across nested temporal resolutions.
+At each resolution the observed variables are episode counts and total durations. Both have fixed units and must agree across resolutions under aggregation.
 
 \subsection{Problem Formulation}
 \label{sec:problem_formulation}
 
-Let temporal resolutions (e.g., hour, day, week) be indexed by \(k \in \{1,\dots,K\}\), with \(k=1\) the finest resolution and \(k=K\) the coarsest. For each timescale \(k\), we define \(t\in\mathcal{T}^{(k)} = \{1,\dots,T_k\}\) as the ordered set of epochs at scale \(k\) over the study horizon, where \(T_k \in \mathbb{N}\) is the number of such epochs. For each \(k \in \{1,\dots,K-1\}\), a surjective parent map \(\pi_k : \mathcal{T}^{(k)} \to \mathcal{T}^{(k+1)}\) sends each epoch at scale \(k\) to the unique epoch at scale \(k+1\) that contains it. For \(c \in \mathcal{T}^{(k+1)}\), its set of child epochs is \(\operatorname{ch}_k(c) = \{\,t \in \mathcal{T}^{(k)} : \pi_k(t) = c\,\}\).
+Let temporal resolutions (e.g., hour, day, week) be indexed by \(k \in \{1,\dots,K\}\), with \(k=1\) the finest resolution and \(k=K\) the coarsest. At scale \(k\), \(t\in\mathcal T^{(k)}=\{1,\dots,T_k\}\) indexes the \(T_k\) epochs in temporal order. For each \(k \in \{1,\dots,K-1\}\), a surjective parent map \(\pi_k : \mathcal{T}^{(k)} \to \mathcal{T}^{(k+1)}\) sends each epoch at scale \(k\) to the unique epoch at scale \(k+1\) that contains it. For \(c \in \mathcal{T}^{(k+1)}\), its set of child epochs is \(\operatorname{ch}_k(c) = \{\,t \in \mathcal{T}^{(k)} : \pi_k(t) = c\,\}\).
 
 An epoch at scale \(k\) is a contiguous interval of wall-clock time, and the child sets partition the epochs of scale \(k\) into blocks, one block per parent epoch. Let \(n_k\) denote the number of finest-scale epochs contained in one epoch at scale \(k\). Thus, \(n_1=1\) and, when the hierarchy is regular, \(n_{k+1} = n_k\lvert\operatorname{ch}_k(c)\rvert\). A finest-scale epoch is called a \emph{slot}. Durations at every scale are counted in slots, so one unit of duration has the wall-clock length of one slot. For \(k<j\), composing the parent maps gives \(\pi_{j-1} \circ \cdots \circ \pi_k\), which associates each scale-\(k\) epoch with the scale-\(j\) epoch containing it. Each scale-\(j\) epoch therefore comprises the scale-\(k\) epochs nested within it. The hierarchy is a fixed, known input that encodes the calendar, such as slots, hours, days, and weeks; ergo not estimated.
 
@@ -296,7 +285,7 @@ Having \(\mathcal{A}\) as the deterministic aggregation operator and \(Z^{(k)}=(
 \end{equation*}
 Thus, \(Z^{(k+1)}=\mathcal{A}_kZ^{(k)}\), and \(\mathcal F_k(v)\) contains exactly the admissible fine allocations of \(v\).
 
-Given \(Z^{(1:K)}\), \(\mathcal K^{(1:K)}\), and the fixed hierarchy, the problem is to estimate a resolution-specific temporal graph \(\mathcal G=\{\mathcal G^{(k)}\}_{k=1}^{K}\) and conditional parameters \(\Theta=\{\Theta^{(k)}\}_{k=1}^{K}\). The model must explain starts and durations jointly, distinguish lagged dependence from persistent change and same-epoch co-movement, and assign probability only to arrays that satisfy the aggregation identities. Let \(\mathfrak G_{\mathrm{adm}}\) be the set of positive-lag graphs defined by the declared maximum lags and in-degree bounds, and let \(\mathcal E^{(k)}\) be the learned edges at scale \(k\). The estimation problem is
+Given \(Z^{(1:K)}\), \(\mathcal K^{(1:K)}\), and the fixed hierarchy, the problem is to estimate a resolution-specific temporal graph \(\mathcal G=\{\mathcal G^{(k)}\}_{k=1}^{K}\) and conditional parameters \(\Theta=\{\Theta^{(k)}\}_{k=1}^{K}\). The model must explain starts and durations jointly, distinguish lagged dependence from persistent change and same-epoch co-movement, and assign probability only to arrays that satisfy the aggregation identities. Let \(\mathfrak G_{\mathrm{adm}}\) be the set of positive-lag graphs defined by the eligible delays and in-degree bounds, and let \(\mathcal E^{(k)}\) be the learned edges at scale \(k\). The estimation problem is
 \begin{align}
   (\widehat\Theta,\widehat{\mathcal G})
   =\arg\max_{\substack{\Theta\\
@@ -306,17 +295,17 @@ Given \(Z^{(1:K)}\), \(\mathcal K^{(1:K)}\), and the fixed hierarchy, the proble
   &-\sum_{k=1}^{K}\lambda_k|\mathcal E^{(k)}|\Big],
   \label{eq:problem_objective}
 \end{align}
-where \(\lambda_k\) is the penalty on an edge at scale \(k\). In addition, every distribution allowed by Equation~\eqref{eq:problem_objective} must satisfy \(\mathcal A_{j-1}\cdots\mathcal A_kZ^{(k)}=Z^{(j)}\) almost surely for every \(k<j\). In Section~\ref{sec:nested_generative_model} we specify the recovery generator's boundary convention when a drawn duration is smaller than its count. We describe how we record traffic and survey observations in Sections~\ref{sec:exp:forecast} and~\ref{sec:case-study:data}.
+where \(\lambda_k\) is the penalty on an edge at scale \(k\). In addition, every distribution allowed by Equation~\eqref{eq:problem_objective} must satisfy \(\mathcal A_{j-1}\cdots\mathcal A_kZ^{(k)}=Z^{(j)}\) almost surely for every \(k<j\). For the recovery generator's duration boundary convention, see Section~\ref{sec:nested_generative_model}. The observation rules for traffic and survey responses are in Sections~\ref{sec:exp:forecast} and~\ref{sec:case-study:data}.
 
 \section{Methodology}
 \label{sec:methodology}
 
-Equation~\eqref{eq:problem_objective} gives the estimation objective for N$^2$DBN. We first define its nested generative construction, latent states, and resolution-specific temporal graphs. We then describe the variational Structural Expectation-Maximization (vSEM) procedure for inferring the latent trajectories and learning the conditional parameters and graph structure.
+N$^2$DBN consists of a nested generative model and a variational Structural Expectation-Maximization (vSEM) procedure for estimating latent trajectories, conditional parameters and temporal graphs under Equation~\eqref{eq:problem_objective}.
 
 \subsection{Nested Generative Model}
 \label{sec:nested_generative_model}
 
-At scale \(k\), let \(p_k\in\mathbb N\) be the maximum admissible lag. For a target label \(\ell\in\mathcal L\), let \(\mathcal C_{k,\ell}\subseteq\mathcal L\times\{1,\ldots,p_k\}\) be its set of candidate parents. A candidate \((a,d)\) identifies source label \(a\) and a positive lag of \(d\) scale-\(k\) epochs, so its count and duration values at target epoch \(t\) are \(X_{t-d}^{(k,a)}\) and \(Y_{t-d}^{(k,a)}\). N$^2$DBN learns the parent set \(\mathcal P_{k,\ell}\subseteq\mathcal C_{k,\ell}\) subject to \(|\mathcal P_{k,\ell}|\leq D_k\), where \(D_k\) is the maximum in-degree.
+At scale \(k\), the maximum lag is \(p_k\) and the eligible delays are \(\Delta_k\subseteq\{1,\ldots,p_k\}\), with all delays eligible by default. For target \(\ell\in\mathcal L\), each candidate \((a,d)\in\mathcal C_{k,\ell}\subseteq\mathcal L\times\Delta_k\) identifies a source label \(a\) and a delay of \(d\) epochs. Its predictors at epoch \(t\) are \(X_{t-d}^{(k,a)}\) and \(Y_{t-d}^{(k,a)}\). The fitted parent set \(\mathcal P_{k,\ell}\subseteq\mathcal C_{k,\ell}\) has at most \(D_k\) entries. For example, hourly delays \(\Delta_k=\{24,168\}\) admit each source one day and one week earlier. All candidate graphs use the same conditional distributions and scoring rule.
 
 For scale \(k\), epoch \(t\), and target label \(\ell\), let \(\eta_{t,\ell}^{(k)}\in\mathbb R\) be the count predictor score and let \(\zeta_{t,\ell}^{(k)}\in\mathbb R\) be the duration predictor score. Each selected parent \((a,d)\in\mathcal P_{k,\ell}\) contributes separately to these two scores,
 \begin{align}
@@ -329,7 +318,7 @@ For scale \(k\), epoch \(t\), and target label \(\ell\), let \(\eta_{t,\ell}^{(k
   \log(1+Y_{t-d}^{(k,a)}).
   \label{eq:lagged_parent_terms}
 \end{align}
-The remaining terms are the intercept, context, latent state and other selected parents. The \(\log(1+x)\) transformation admits zeros and moderates large values. We describe how we estimate the coefficients in Section~\ref{sec:structure_parameter_learning}.
+The remaining terms are the intercept, context, latent state and other selected parents. The \(\log(1+x)\) transformation admits zeros and moderates large values. For coefficient estimation, see Section~\ref{sec:structure_parameter_learning}.
 
 At the coarsest scale \(k=K\), let \(\varpi_t^{(K,\ell)}\in[0,1]\) be the structural-zero probability, let \(\phi_\ell^{(K)}>0\) be the count dispersion, and let \(\mu_t^{(K,\ell)}=\exp(\eta_{t,\ell}^{(K)})\) be the mean of the negative-binomial count component. The count emission draws an uncapped value and applies the count capacity,
 \begin{equation}
@@ -410,9 +399,9 @@ Write \(Z=Z^{(1:K)}\), \(U=U^{(1:K)}\) and \(P(\mathcal G)=\sum_{k,\ell}\lambda_
 \end{align}
 Subtracting this expression from the penalized observed log likelihood gives \(\mathrm{KL}(q\,\|\,p_{\Theta,\mathcal G}(U\mid Z,\mathcal K))\). Classical structural EM takes \(q\) to be the current posterior. The bound then touches the current likelihood, so a gain in the penalized expected complete-data score implies at least that gain in penalized observed likelihood \citep{friedman_structural_1998}. Three approximations affect this argument here.
 
-First, we distinguish the probability of a simulated block from the score we use to fit its graph. In Section~\ref{sec:nested_generative_model} we obtain the exact count probability by summing \(P(z)C(x\mid z)\) over all preliminary allocations \(z\) that can yield the final counts \(x\). For structure recovery we score uncensored emissions at the coarsest scale. At finer scales we use an ordinary DM score for the observed counts and for the durations \(Y\) on active children. We evaluate lags on the observed history and include \(\log(1+\sum_{j<i}x_j)\) in both predictors. To compute this approximate log likelihood, we omit the sum over redistribution paths and the sequential updates of the allocation weights. We also score total duration where the simulator distributes the surplus \(Y-X\) when \(Y\ge X\). These approximations concern estimation. For each generated block the aggregation identity in Equation~\eqref{eq:exact_coherence} follows directly from the allocation law.
+First, the exact count probability in Section~\ref{sec:nested_generative_model} is the sum of \(P(z)C(x\mid z)\) over all preliminary allocations \(z\) that can yield the final counts \(x\). For structure recovery we score uncensored emissions at the coarsest scale. The fine-scale fitting criterion uses ordinary DM scores for counts and for total duration \(Y\) on active children. Both predictors use observed lags and the term \(\log(1+\sum_{j<i}x_j)\). The criterion omits the redistribution sum and sequential weight updates. When \(Y\ge X\), the duration allocation instead distributes the surplus \(Y-X\) after assigning the floor. Each generated block satisfies Equation~\eqref{eq:exact_coherence} by construction.
 
-Second, in the E-step we use parent regime probabilities in the child transition logits and evaluate emissions at the factor mean \(\bar H_t\). For a fine epoch we vary that epoch's regime and fix its siblings' scores at their regime means in the block denominator. This gives one local potential per epoch and regime. Forward--backward is exact for the chain with these fixed potentials. For the factor, a local quadratic expansion of the regime-weighted coarse emission score at \(\bar H_t\) gives a Gaussian pseudo-observation with covariance \(V_t=(-\nabla^2\ell_t)^{-1}\) and mean \(\bar H_t+V_t\nabla\ell_t\), after flooring the precision eigenvalues. Kalman smoothing uses regime-averaged dynamics and these measurements. Finer scales use only the factor dynamics. Alternating the two updates gives approximate regime probabilities \(\gamma_{tm}\) and factor means.
+Second, the child transition logits depend on the parent regime probabilities, and the emission potentials are evaluated at the factor mean \(\bar H_t\). For a fine epoch we vary that epoch's regime and fix its siblings' scores at their regime means in the block denominator. This gives one local potential per epoch and regime. Forward--backward is exact for the chain with these fixed potentials. For the factor, a local quadratic expansion of the regime-weighted coarse emission score at \(\bar H_t\) gives a Gaussian pseudo-observation with covariance \(V_t=(-\nabla^2\ell_t)^{-1}\) and mean \(\bar H_t+V_t\nabla\ell_t\), after flooring the precision eigenvalues. Kalman smoothing uses regime-averaged dynamics and these measurements. Finer scales use only the factor dynamics. Alternating the two updates gives approximate regime probabilities \(\gamma_{tm}\) and factor means.
 
 Third, let \(\ell_{k,\ell}\) denote the approximate log likelihood we use to compare candidate parents, dropping terms constant across candidate sets at fixed concentration. For each child block the fine-scale term in Equation~\eqref{eq:penalized_elbo} is \(\mathbb E_q[\log W_k]\), with the observed parent total, context and history fixed. It averages the log of the repaired block mass over latent paths. For candidate coefficients the search evaluates
 \begin{equation}
@@ -425,13 +414,13 @@ Third, let \(\ell_{k,\ell}\) denote the approximate log likelihood we use to com
 \end{equation}
 where \(\bar\eta_t=\sum_m\gamma_{tm}\eta_t(m,\bar H_t)\), and likewise for \(\bar\zeta_t\). The block softmax and log gamma terms are nonlinear, so evaluating them at the average predictor generally differs from their expectation. We refit each candidate's lag coefficients by at most 20 gradient steps per coefficient block, subtract the edge penalty and check selected edges against shifted copies of their columns. The recovery comparison uses 32 circular shifts of a column at the coarsest scale and shifts within each parent block at finer scales.
 
-In Algorithm~\ref{alg:n2dbn} we save the forward--backward log normalizer \(\mathcal V_k\) at each scale before updating its parameters and graph. At the end of the sweep we subtract the updated graph penalty from the sum of the saved normalizers. We recompute the potentials and normalizers under the new parameters and graph in the next sweep. We allow roundoff of \(10^{-9}(1+|A|)\) in the acceptance check on the sweep score \(A\). The stored best score is nondecreasing because we retain the running maximum. Since we combine quantities from different stages of the sweep, this score need not bound the current likelihood. We therefore have no guarantee of likelihood ascent or convergence to a stationary point of Equation~\eqref{eq:penalized_elbo}. We stop at the prescribed tolerance or iteration limit.
+In Algorithm~\ref{alg:n2dbn}, we save each forward--backward log normalizer \(\mathcal V_k\) before updating the scale's parameters and graph. The score for one outer iteration \(A\) is the sum of those normalizers less the updated graph penalty. At the next outer iteration, we recompute the potentials and normalizers under the new parameters and graph. The acceptance tolerance is \(10^{-9}(1+|A|)\) for roundoff. Retaining the running maximum gives a nondecreasing best score. Because \(A\) combines quantities from before and after the scale updates, it need not bound the current likelihood. Likelihood ascent and convergence to a stationary point of Equation~\eqref{eq:penalized_elbo} are therefore unproved. Fitting stops at the prescribed tolerance or iteration limit.
 
-\paragraph{Computational cost.} For fixed posterior summaries, we score each target's parents separately. At scale \(k\), we have \(L p_k\) possible lagged parents and an in-degree bound \(D_k\). We can choose \(d\) parents in \(\binom{Lp_k}{d}\) ways. Thus, before checking shifted features, we evaluate at most \(L N_k\) parent sets per scale and sweep, where
+\paragraph{Computational cost.} At fixed posterior summaries the score separates by target. There are at most \(m_k=L|\Delta_k|\) candidate parents per target at scale \(k\), giving \(T_k/m_k\) training epochs per candidate when all are eligible. With in-degree bound \(D_k\), exhaustive search evaluates at most \(L N_k\) parent sets at each scale per outer iteration, where
 \[
- N_k=\sum_{d=0}^{\min(D_k,Lp_k)}\binom{Lp_k}{d}.
+ N_k=\sum_{d=0}^{\min(D_k,m_k)}\binom{m_k}{d}.
 \]
-For fixed \(D_k\), \(N_k=O((Lp_k)^{D_k})\). With no degree restriction, \(N_k=2^{Lp_k}\). With \(B\) shifts per edge, we need at most \(D_k+(D_k-1)+\cdots+1\) edge checks per target because each failed round removes one edge. If \(C_k\) bounds the cost of one coefficient fit and score, including preparation of a shifted column, the search over all scales costs \(O(\sum_k L C_k[N_k+(B+1)D_k^2])\) per sweep after forming the local predictors. For the fixed coefficient-fitting budget, each fit uses \(O(T_k(1+D_k+M_k))\) arithmetic operations on cached predictors. At each epoch we form the lagged predictor and sum over regimes. Ordering the selected columns takes \(O(D_k\log(1+D_k))\) additional comparisons. At fixed predictors, one forward--backward pass costs \(O(T_k M_k^2)\) and one dense Gaussian smoothing pass costs \(O(T_k r_k^3)\).
+For fixed \(D_k\), \(N_k=O(m_k^{D_k})\). With no degree restriction, \(N_k=2^{m_k}\). With \(B\) shifts per edge, there are at most \(D_k+(D_k-1)+\cdots+1\) edge checks per target because each failed round removes one edge. If \(C_k\) bounds the cost of one coefficient fit and score, including preparation of a shifted column, the search over all scales costs \(O(\sum_k L C_k[N_k+(B+1)D_k^2])\) per outer iteration after forming the local predictors. For the fixed coefficient-fitting budget, each fit uses \(O(T_k(1+D_k+M_k))\) arithmetic operations on cached predictors. This includes forming the lagged predictor and summing over regimes at each epoch. Ordering the selected columns takes \(O(D_k\log(1+D_k))\) additional comparisons. At fixed predictors, one forward--backward pass costs \(O(T_k M_k^2)\) and one dense Gaussian smoothing pass costs \(O(T_k r_k^3)\).
 
 \paragraph{Complexity of exact parent selection.} Consider the coarse count score for one target with count two at each scored epoch. Fix one regime, no factor, zero base log mean, unit dispersion, structural-zero probability \(1/2\) and zero edge penalty. Given binary lag-one candidate columns and a degree bound \(D_K\), deciding whether some set of at most \(D_K\) parents and coefficients attains every row maximum is NP-complete.
 
@@ -444,9 +433,9 @@ It follows that exact optimization of the local score with variable in-degree is
 \label{alg:n2dbn}
 \small
 \begin{algorithmic}[1]
-\Require \(Z^{(1:K)}\), \(\mathcal K^{(1:K)}\), hierarchy \(\{\pi_k\}\), lag bound \(p_k\), in-degree bound \(D_k\), latent orders \(M_k,r_k\), sparsity coefficients \(c_k\), shift count \(B\)
-\Ensure Fitted parameters and graph, and sweep scores
-\parState{\(\mathcal C_{k,\ell}\gets\mathcal L\times\{1,\dots,p_k\}\) and
+\Require \(Z^{(1:K)}\), \(\mathcal K^{(1:K)}\), hierarchy \(\{\pi_k\}\), eligible delays \(\Delta_k\subseteq\{1,\ldots,p_k\}\), in-degree bound \(D_k\), latent orders \(M_k,r_k\), sparsity coefficients \(c_k\), shift count \(B\)
+\Ensure Fitted parameters, graph and score history
+\parState{\(\mathcal C_{k,\ell}\gets\mathcal L\times\Delta_k\) and
   \(\lambda_k\gets c_k\log T_k\) for every \(k\) and \(\ell\)}
 \parState{\(\mathcal P_{k,\ell}\gets\emptyset\) for every \(k\) and \(\ell\);
   \(\Theta\gets\) initial parameters; \(A^\star\gets-\infty\); \(b\gets0\)}
@@ -465,7 +454,7 @@ It follows that exact optimization of the local score with variable in-degree is
   \parState{\(\Theta^{(k)}\gets\) regime and predictor blocks, each accepted
     after checks on their approximate objectives, and the factor
     block in closed form \hfill\(\triangleright\) M-step}
-  \For{\(\ell\in\mathcal L\)}
+  \For{\(\ell\in\mathcal L\)} \Comment{S-step at scale \(k\)}
     \parState{\(\mathcal P_{k,\ell}\gets\) the maximizer of
       \(\widetilde Q_{k,\ell}(\mathcal P)-\lambda_k|\mathcal P|\) over every
       \(\mathcal P\subseteq\mathcal C_{k,\ell}\) with \(|\mathcal P|\leq D_k\)
@@ -493,19 +482,19 @@ It follows that exact optimization of the local score with variable in-degree is
 \end{algorithmic}
 \end{algorithm}
 
-For structure recovery we fix the hierarchy, latent dimensions, and lag and degree bounds before fitting. We use \(\lambda_k=c_k\log T_k\), with \(c_1=c_2=2\) and \(c_3=0.5\). We chose the smaller coarse coefficient on validation evidence.
+For structure recovery, the hierarchy, latent dimensions and lag and degree bounds are fixed before fitting. The penalty is \(\lambda_k=c_k\log T_k\), with \(c_1=c_2=2\) and \(c_3=0.5\). We chose the smaller coarse coefficient on validation evidence.
 
 \section{Experiments}
 \label{sec:experiments}
 
-We measure graph recovery on simulated data with known truth, fidelity to patterns declared before fitting, and agreement across resolutions. We then evaluate recovery of CalendarBench rules and forecast QuitoBench traffic. The experiment scripts are available at \url{https://github.com/MaaniBeigy/n2dbn}.
+Our experiments evaluate graph recovery against known edges, simulation accuracy on CalendarBench, and agreement across resolutions. The forecasting datasets are QuitoBench traffic and BPI Challenge 2017 workflow activity counts and durations. The experiment scripts are available at \url{https://github.com/MaaniBeigy/n2dbn}.
 
 \subsection{Structure Recovery}
 \label{sec:exp:recovery}
 
-We used 18 scenarios, nine driven by a regime process and nine by a continuous latent factor. We fitted ten methods on three replicates per scenario, using seeds fixed by scenario and replicate, for 540 scored fits. We specified zero finest-scale in-degree in the generating graphs, so we report edge recovery at the middle and coarsest scales.
+The 18 scenarios comprised nine with a regime process and nine with a continuous latent factor. We fitted ten methods to three replicates per scenario, with seeds fixed by scenario and replicate, for 540 scored fits. The generating graphs had zero finest-scale in-degree. Edge recovery was therefore evaluated at the middle and coarsest scales.
 
-We conducted the structure-recovery comparison using the same counts, lag and in-degree bounds, and parameter-refitting procedure for all methods (Table~\ref{tab:exp-recovery}). We started each method from an empty graph with its lag coefficients cleared. For N$^2$DBN with \(L=10\), we considered 20 candidate parents at the middle scale and ten at the coarsest scale. With \(D_2=2\) and \(D_3=1\), we evaluated at most 211 and 11 parent sets per target, respectively, before checking shifted features. On the common minute-scale hierarchy, we measured median wall times of 37.7 seconds for five labels and 139.7 seconds for ten labels (24 fits per group). We timed latent inference, coefficient fitting and graph search together at a fixed record length.
+We conducted the structure-recovery comparison using the same counts, lag and in-degree bounds, and parameter-refitting procedure for all methods (Table~\ref{tab:exp-recovery}). Each fit began with an empty graph and zero lag coefficients. For N$^2$DBN with \(L=10\), the middle and coarsest scales had 20 and ten candidate parents, respectively. The bounds \(D_2=2\) and \(D_3=1\) allowed at most 211 and 11 parent sets per target before the shifted-feature checks. On the common minute-scale hierarchy, median wall times were 37.7 seconds for five labels and 139.7 seconds for ten (24 fits per group), including latent inference, coefficient fitting and graph search at a fixed record length.
 
 \begin{table}[t]
 \caption{Structure recovery on the simulated benchmark.}
@@ -539,26 +528,26 @@ Empty graph & $0.000$ & $0.000$ & $11.02$ & $1.00$ \\
 
 N$^2$DBN has the highest mean $F_1$ at both truth-bearing scales, and is the only method whose structural distance improves on reporting nothing at all; the eight published learners all land above the empty graph.
 
-At the middle scale the eight latent-free criteria recover between \(0.504\) and \(1.000\) of the true self edges and at most \(0.194\) of the cross-label edges. N$^2$DBN recovers \(0.833\) and \(0.484\), respectively. Persistent regimes and factors can produce serial association without a lagged edge. In Table~\ref{tab:exp-recovery} we vary both the graph score and its access to latent states. From this comparison alone we cannot attribute the gain to either nesting or latent conditioning.
+At the middle scale the eight latent-free criteria recover between \(0.504\) and \(1.000\) of the true self edges and at most \(0.194\) of the cross-label edges. N$^2$DBN recovers \(0.833\) and \(0.484\), respectively. Persistent regimes and factors can produce serial association without a lagged edge. The methods in Table~\ref{tab:exp-recovery} differ in both graph scoring and access to latent states. This comparison alone cannot isolate the contribution of nesting.
 
-\paragraph{Latent-matched structure recovery.} We fitted N$^2$DBN and independent latent DBNs to the same 54 records (18 scenarios, three replicates each). We used the first 70\% of complete coarse epochs for training and matched latent dimensions, lag and degree bounds, penalties and fitting budgets. We initialized both fits from training data with empty graphs and selected parents by the penalized score alone. At each independent resolution we fitted ZINB counts and NB durations without parent totals or parent regime probabilities.
+\paragraph{Comparison with independent latent DBNs.} We fitted N$^2$DBN and independent latent DBNs to the same 54 records, using the first 70\% of complete coarse epochs for training. Both methods had the same latent dimensions, lag and degree bounds, penalties and fitting budgets. Each fit began with parameters estimated from training data and an empty graph, with parent selection based on the penalized score alone. At each independent resolution the emissions were ZINB counts and NB durations without parent totals or parent regime probabilities.
 
-At the middle scale we obtained mean \(F_1\) of \(0.629\) for the nested fit and \(0.189\) for the independent fit. The nested fit scored higher in 51 of 54 pairs. At the coarsest scale the means were \(0.457\) and \(0.442\), with 49 ties. Total SHD was lower for the nested fit in all 54 pairs (means \(9.09\) and \(21.69\), mean paired difference \(-12.59\)). Under matched latent dimensions we therefore find the largest recovery gain at the scale where we change both the allocation model and the conditioning on the parent scale. This comparison measures their joint contribution.
+Middle-scale mean \(F_1\) was \(0.629\) for the nested fit and \(0.189\) for the independent fit. The nested fit scored higher in 51 of 54 pairs. At the coarsest scale the means were \(0.457\) and \(0.442\), with 49 ties. Total SHD was lower for the nested fit in all 54 pairs (means \(9.09\) and \(21.69\), mean paired difference \(-12.59\)). With matched latent dimensions, the largest recovery gain occurred at the scale where the models differed in both allocation and conditioning on the parent scale. The comparison measures their joint contribution.
 
-\paragraph{Ordering by marginal variance.} In additive noise benchmarks, ordering variables by marginal variance can recover the causal order \citep{reisach_beware_2021}. We measured the share of directed paths along which marginal variance increases (varsortability) and repeated the calculation with the variance explained by the other variables (\(R^2\) sortability) \citep{reisach_scale_2023,lohse_sortability_2025}. Over 44 scale cells we obtained means of \(0.633\) and \(0.577\), respectively, against \(0.5\) for an uninformative order. Nine and six cells exceeded \(0.8\), respectively. For the tiled networks in the external comparison we measured sortability of \(0.800\).
+\paragraph{Ordering by marginal variance.} In additive noise benchmarks, ordering variables by marginal variance can recover the causal order \citep{reisach_beware_2021}. We measured the share of directed paths along which marginal variance increases (varsortability) and repeated the calculation with the variance explained by the other variables (\(R^2\) sortability) \citep{reisach_scale_2023,lohse_sortability_2025}. Across 44 scale cells the respective means were \(0.633\) and \(0.577\), against \(0.5\) for an uninformative order. Nine and six cells exceeded \(0.8\), respectively. The tiled networks in the external comparison had sortability \(0.800\).
 
-To test whether these orderings explain the recovery scores in Table~\ref{tab:exp-recovery}, we ordered labels by marginal variance, by \(R^2\), or at random. For each ordering we regressed each label on the lagged columns of its predecessors using a weighted Lasso and scored all 54 fits by the same criteria. At the middle scale we obtained mean \(F_1\) of \(0.186\), \(0.195\) and \(0.189\), respectively. For each ordering we measured a structural distance nearly four times that of N$^2$DBN. Neither measured ordering gave a consistent advantage over random ordering on these metrics.
+To test whether these orderings explain the recovery scores in Table~\ref{tab:exp-recovery}, we ordered labels by marginal variance, by \(R^2\), or at random. For each ordering we regressed each label on the lagged columns of its predecessors using a weighted Lasso and scored all 54 fits by the same criteria. The corresponding middle-scale mean \(F_1\) scores were \(0.186\), \(0.195\) and \(0.189\), respectively. Structural distance was nearly four times that of N$^2$DBN for all three orderings. Neither variance-based ordering consistently improved on random ordering.
 
-\subsection{Fidelity to Declared Patterns}
+\subsection{Recovery of Ground-Truth Behavioral Patterns}
 \label{sec:exp:fidelity}
 
-The fidelity benchmark is CalendarBench \citep{calendarbench_2026}, a declared log of $30$ simulated participants over $12$ weeks and $60$ labels, generated from three behavioral personas with trends, seasonalities and temporal dependencies written down before any fit. For this log experiment we fit a minute-scale Bernoulli start model and shifted NB duration marks with calendar predictors separately to eight participants and simulate $64$ replicate logs on the same horizon and mask. For each declared quantity we ask whether the value realized in the source log falls inside the central $90$ percent interval of the $64$ replicates.
+CalendarBench \citep{calendarbench_2026} contains 12 weeks of simulated activity for 30 participants and 60 labels. The generator specifies three behavioral personas, with known trends, seasonal effects and temporal dependencies. For eight participants we fitted separate minute-scale Bernoulli start models and shifted NB duration marks with calendar predictors. Each participant had 64 replicate logs with the original horizon and observation mask. For each benchmark quantity, the coverage criterion was whether its realized value in the source log fell inside the central 90\% interval of the replicates.
 
-We verified in all 520 checks that the counts and durations at each coarser resolution equalled the sums of their children. Every log recorded as individual events satisfies this identity upon aggregation.
+Counts and durations at each coarser resolution equalled the sums over child epochs in all 520 checks, as required for any log aggregated from individual events.
 
-Over $14\,066$ tested cells spanning episode counts per day, episode lengths, totals, hour-of-day profile, weekend contrast and week index, $12.6$ percent fall outside the central $90$ percent interval, with episode length and episodes per day accounting for $674$ of the $1022$. All four declared question families are reproduced, with weekly walking episodes inside the interval on $11$ of $13$ weeks, the weekday against weekend contrast on $3$ of $3$ rows, the hour-of-day walking profile on $8$ of $8$ bands, and weekly gym episodes on $12$ of $13$ weeks, with no declared row rejected at the $5$ percent level.
+Of \(14\,066\) comparisons of daily episode counts, lengths, totals and calendar effects, \(12.6\%\) fell outside the central \(90\%\) simulation interval. In 1,022 cells the observation fell outside the entire range of all 64 replicates. Episode lengths and daily episode counts accounted for 337 of these cells each. For the prespecified behavioral comparisons, the intervals covered 11 of 13 weekly walking counts, all three weekday--weekend contrasts, all eight hourly walking bands and 12 of 13 weekly gym counts. None of these prespecified comparisons was rejected at the \(5\%\) level.
 
-\subsection{The Cost of Fitting One Granularity at a Time}
+\subsection{Forecast Coherence Across Temporal Resolutions}
 \label{sec:exp:coherence}
 
 To measure disagreement across resolutions, we sum the predicted child means within each block and compare that sum with the predicted parent mean,
@@ -571,17 +560,17 @@ To measure disagreement across resolutions, we sum the predicted child means wit
 \end{equation}
 For any common forecast history \(\mathcal H\), Equation~\eqref{eq:aggregation_constraints} and linearity give \(\sum_{t\in\operatorname{ch}_k(c)}\mathbb E[X_t\mid\mathcal H]=\mathbb E[X_c\mid\mathcal H]\). Thus Equation~\eqref{eq:coherence_gap} vanishes for coherent conditional means. For two models fitted at two granularities nothing constrains the sum of one to the other.
 
-We measured the gap on 22 scenarios with three replicates each. For N$^2$DBN we multiplied the predicted parent totals by normalized child weights under the generating parameters. This gives coherent point predictions without integrating over capacity redistribution. For the independent fits we estimated emissions at each resolution and ran inference without parent messages. Across 66 replicates we obtained a mean gap of \(7.0\times10^{-16}\) episodes per coarse epoch and label for N$^2$DBN and \(5.06\) for the independent fits (median \(2.75\), maximum \(41.4\)).
+Across 22 scenarios with three replicates each, we multiplied the predicted parent totals by normalized child weights under the generating parameters. This gives coherent point predictions without integrating over capacity redistribution. For the independent fits we estimated emissions at each resolution and ran inference without parent messages. The mean gap across the 66 replicates was \(7.0\times10^{-16}\) episodes per coarse epoch and label for N$^2$DBN and \(5.06\) for the independent fits (median \(2.75\), maximum \(41.4\)).
 
-\subsection{Recovery on the Declared Benchmark}
+\subsection{Recovery of Ground-Truth Temporal Rules}
 \label{sec:exp:external}
 
-CalendarBench declares six temporal rules. We compare the methods on the three rules all can express at the day scale. A fourth rule links gym activity seven days apart, one epoch at the week scale and outside the lag bound for the daily learners. We ran eight published structure learners on the same 30 records and fitted N$^2$DBN with cohorts of one to 30 participants.
+The CalendarBench generator specifies six ground-truth temporal rules. Three are expressible at the day scale for every method. A fourth rule links gym activity seven days apart, one epoch at the week scale and outside the lag bound for the daily learners. We ran eight published structure learners on the same 30 records and fitted N$^2$DBN with cohorts of one to 30 participants.
 
-We count false positives among edges into the 42 of 60 labels declared temporally independent (Table~\ref{tab:exp-external}). We cannot estimate precision against the full graph because the generator applies additional temporal constraints beyond the six declared rules.
+False positives were counted among edges into the 42 of 60 labels that are temporally independent by design (Table~\ref{tab:exp-external}). Full-graph precision is unavailable because the generator imposes additional temporal constraints beyond the six benchmark rules.
 
 \begin{table}[t]
-\caption{Recovery on the declared benchmark of $30$ simulated participants.}
+\caption{Recovery of ground-truth temporal rules for 30 simulated CalendarBench participants.}
 \label{tab:exp-external}
 \small
 \begin{threeparttable}
@@ -602,100 +591,93 @@ Chow--Liu tree & $0/3$ & $14$ \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}[flushleft]\footnotesize
-\item Rules found, the count of the three day-scale declared rules a method can express. Stationary edges, edges placed into the $42$ labels the manifest declares to carry no temporal dependence.
+\item Rules found counts the three ground-truth rules expressible at the day scale. Stationary edges are edges into the 42 labels specified as temporally independent.
 \item BIC, Bayesian information criterion. AIC, Akaike information criterion. BDeu, Bayesian Dirichlet equivalent uniform score. K2, the K2 Bayesian score. DYNOTEARS, the continuous-optimization dynamic structure learner.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
 
-On declared recall the methods tie, since every learner that recovers anything recovers the same rule, walking driving its own next-day episodes, and none recovers the other two. The separation is in what else is placed. The Chow--Liu tree is quiet and finds nothing, returning $20$ edges in all, the search-based learners fill the stationary block while recovering at most one rule, and N$^2$DBN recovers that rule while leaving the block nearly empty. This pooled count search uses a permutation-calibrated acceptance threshold. At $120$ candidates per target that threshold is the $0.998$ quantile of a measured null, so about one null candidate in $480$ may clear it, against a measured clearance rate of $0.002$.
+Among the three daily rules, only the dependence of walking on the previous day's walking was recovered. N$^2$DBN and the strongest baselines each found this rule. They differed in false positives among the 42 independent labels (Table~\ref{tab:exp-external}). The Chow--Liu tree had 20 edges and recovered none of the three rules. The pooled N$^2$DBN search used the \(0.998\) quantile of a permutation null for 120 candidates per target, corresponding to an expected exceedance rate of about one in 480. The observed rate was \(0.002\).
 
-The gym rule at lag seven is recovered by no method. N$^2$DBN can express it at the week scale and does not select it there at any cohort size, and it lies outside the largest lag $p_k$ every daily learner is given. Its recall against cohort size was pre-registered, predicting $0.604$ at $30$ participants against a measured $0.333$, so the sufficiency ledger behind that prediction is optimistic here and we report the gap as measured.
+None of the methods recovered the seven-day gym rule. It was eligible at the week scale for N$^2$DBN at every cohort size and outside the daily learners' lag bounds. The preregistered recall prediction at 30 participants was \(0.604\), compared with observed recall of \(0.333\).
 
-\section{Forecasting Benchmark}
+\section{Forecasting Benchmarks}
 \label{sec:exp:forecast}
 
-We compare hourly traffic forecasts at two origins (Table~\ref{tab:exp-forecast}).
+\paragraph{QuitoBench traffic.} Each method used July 10--27, 2023 (18 days) to forecast the next 48 hours at the published cutoff \citep{xue_quitobench_2026}. We selected the first 40 of 773 series by identifier with positive counts for each of \texttt{ind\_2} through \texttt{ind\_5} in the first 12 days. We zeroed values at or below \(10^{-4}\) and rounded the rest. Counts were uncapped and duration inputs zero because QuitoBench records no durations.
 
-\begin{table*}[t]
-\caption{Hourly forecast error and cross-resolution coherence for 40 QuitoBench series over two-day horizons.}
+Each fit used one series. Validation on July 22--23, 24--25 and 26--27 selected configurations by average median MAE across both resolutions. DLinear and PatchTST used 24 input hours to predict 288 ten-minute counts. N$^2$DBN used ten-minute, hourly and daily counts, two regimes and one factor per scale, and at most one lagged parent per target. Its initial daily profile averaged counts at each clock time with a two-day half-life. Naive repeated the final count. Seasonal naive repeated the final day's 144 counts twice.
+
+\begin{table}[t]
+\caption{QuitoBench median errors across 40 series at the July 28 cutoff. Brackets give pointwise 95\% confidence intervals.}
 \label{tab:exp-forecast}
 \centering
-\small
-\begin{threeparttable}
-\begin{tabular}{lrrrrr@{\hspace{1.6em}}rrrrr}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrr@{}}
 \toprule
- & \multicolumn{5}{c}{July 28 origin, 18 training days} & \multicolumn{5}{c}{August 18 origin, 39 training days} \\
-\cmidrule(lr){2-6}\cmidrule(lr){7-11}
- & \multicolumn{3}{c}{MAE} & MSE & Relative & \multicolumn{3}{c}{MAE} & MSE & Relative \\
-Method & Median & Mean & Max. & Median & gap & Median & Mean & Max. & Median & gap \\
+\textit{Ten-minute counts} & MAE & MSE\\
 \midrule
-Naive & 1.150 & 3.786 & 89.43 & 2.672 & 0 & 0.847 & 1.265 & 6.27 & 1.171 & 0 \\
-Seasonal naive, daily & \textbf{0.565} & \textbf{2.913} & 89.03 & 1.359 & 0 & \textbf{0.338} & \textbf{0.353} & 1.12 & 0.310 & 0 \\
-DLinear, finest sum & 0.578 & 2.935 & 89.05 & 0.913 & 0.0413 & 0.389 & 0.428 & 1.07 & 0.295 & 0.0465 \\
-DLinear, hourly fit & 0.576 & 2.969 & 89.08 & 0.926 & 0.0413 & 0.403 & 0.439 & 0.99 & 0.328 & 0.0465 \\
-DLinear, bottom-up & 0.578 & 2.935 & 89.05 & 0.913 & 0 & 0.389 & 0.428 & 1.07 & 0.295 & 0 \\
-DLinear, OLS & 0.620 & 2.975 & 89.08 & 0.948 & 0 & 0.489 & 0.554 & 1.14 & 0.475 & 0 \\
-PatchTST, finest sum & 0.621 & 2.965 & 89.04 & 1.245 & 0.0468 & 0.379 & 0.448 & 1.44 & 0.295 & 0.0419 \\
-PatchTST, hourly fit & 0.615 & 2.938 & 89.04 & 1.062 & 0.0468 & 0.375 & 0.395 & 1.02 & 0.336 & 0.0419 \\
-PatchTST, bottom-up & 0.621 & 2.965 & 89.04 & 1.245 & 0 & 0.379 & 0.448 & 1.44 & 0.295 & 0 \\
-PatchTST, OLS & 0.603 & 2.939 & 89.07 & \textbf{0.891} & 0 & 0.381 & 0.407 & 1.01 & \textbf{0.285} & 0 \\
-N$^2$DBN & 0.742 & 73.046 & 2773.31 & 1.259 & \(7.6\times10^{-17}\) & 0.503 & 73.185 & 2907.74 & 0.532 & \(7.6\times10^{-17}\) \\
+N$^2$DBN & \textbf{0.450}\,[0.317, 0.553] & 0.802\,[0.595, 1.341]\\
+DLinear & 0.491\,[0.404, 0.584] & \textbf{0.791}\,[0.613, 1.327]\\
+PatchTST & 0.507\,[0.404, 0.647] & 0.931\,[0.594, 1.493]\\
+Naive (last observation) & 0.833\,[0.756, 0.982] & 1.904\,[1.484, 2.249]\\
+Seasonal naive, daily & 0.456\,[0.356, 0.582] & 1.257\,[0.598, 1.725]\\
+\midrule
+\textit{Hourly totals} & MAE & MSE\\
+\midrule
+N$^2$DBN & \textbf{0.549}\,[0.355, 0.698] & 0.812\,[0.559, 1.241]\\
+DLinear & 0.583\,[0.420, 0.803] & \textbf{0.753}\,[0.585, 2.179]\\
+PatchTST & 0.624\,[0.467, 0.804] & 0.909\,[0.570, 2.142]\\
+Naive (last observation) & 1.150\,[0.923, 1.502] & 2.672\,[1.579, 4.347]\\
+Seasonal naive, daily & 0.565\,[0.345, 0.793] & 1.359\,[0.570, 2.368]\\
 \bottomrule
 \end{tabular}
-\begin{tablenotes}[flushleft]\footnotesize
-\item Errors summarize 40 series. For each series we divide the mean absolute discrepancy between adjacent resolutions by the mean absolute daily forecast and report the median ratio. The finest sum and hourly fit share the same independent forecasts.
-\end{tablenotes}
-\end{threeparttable}
-\end{table*}
+\end{table}
 
-QuitoBench contains 773 ten-minute series of 5904 epochs over 41 days \citep{xue_quitobench_2026}. We use the four anonymized traffic measurements \texttt{ind\_2} through \texttt{ind\_5} as count variables and omit the continuous measurement \texttt{ind\_1}. We map values at or below \(10^{-4}\) to zero and round the rest. We take the first 40 series by identifier among the 230 with positive counts for each variable somewhere in the full record, including the test period. Multiple transactions can occur in ten minutes, so we relax the binary slot constraint in Equation~\eqref{eq:atomic_support}. QuitoBench records no durations. We fill duration arrays with zeros, which can enter the coarse NB score at positive counts, and forecast only counts.
+In Table~\ref{tab:exp-forecast} we summed six predictions per hour, divided errors by each variable's training standard deviation (floor \(10^{-8}\)), and averaged absolute or squared errors across times and variables within series. At this cutoff, we resampled whole series as independent units for percentile intervals and exchanged method labels within series to test differences of medians (49,999 draws each). Of 20 two-sided comparisons against N$^2$DBN, only last-observation naive had significantly higher errors (Holm-adjusted \(p=0.0004\) on all four measures). The weighted daily profile alone had the lowest median MAE and MSE (ten-minute 0.385 and 0.750, hourly 0.466 and 0.707). All methods had large standardized errors on series 4308, where an hourly count fell to 1152 from a training range of 2304 to 2305.
 
-QuitoBench's July 28, 2023 cutoff leaves 18 training days (2592 ten-minute observations, 432 hours). We forecast two days (288 observations, 48 hours) without updating. At the August 18 origin we train on 39 days, including part of the benchmark test period, and forecast August 18--19. We use two regimes per resolution, no continuous factor, observed then predicted daily counts for coarse lags, and normalized allocation weights without fine-scale lag history. We train DLinear and PatchTST for 25 epochs per resolution with input windows of 864 ten-minute observations, 144 hours and 14 days.
+\paragraph{BPI Challenge 2017.} For each case, activity and worker, we paired a start or resumption with a suspension or completion \citep{vandongen_bpic2017}. Count and duration are the number and total active minutes of segments beginning in an hour. Concurrent work can yield several segments and over 60 minutes per hour, so allocation was uncapped. Each seven-day forecast covered eight activities using 180 days of history and only segments completed by the origin.
 
-For each series we standardize each count variable using its hourly training mean and standard deviation (floor \(10^{-8}\)), then average absolute or squared errors over 48 hours and four variables. We compute coherence in count units before standardization.
+Each activity's local hour-of-week profile supplied initial daily totals and hourly allocation weights. Both scales used two regimes, one factor and up to three parents at lags of 24 or 168 hours and 1, 7 or 14 days. On four October validation weeks, hourly medians of 128 simulated paths beat path means on average after scaling both MAEs by weekly persistence. Each path preserves daily totals. Separate hourly medians need not sum to the daily median.
 
-\paragraph{Reconciled deep forecasts.} For each deep model we fit all three resolutions independently. We score both the sum of the ten-minute forecasts and the directly fitted hourly forecast. For bottom-up forecasting we sum the finest forecasts at both coarser resolutions, preserving the hourly error of the finest sum. For ordinary least squares (OLS), let \(A\) stack the identity and the hourly and daily summation operators, and let \(f\) stack the three forecasts for one traffic variable in count units. We score the hourly component of \(A\hat b\), where \(\hat b=\arg\min_b\|Ab-f\|_2^2\).
+We forecast from four Mondays per month starting November 7 and December 5 (Table~\ref{tab:bpic-forecast}). DLinear and PatchTST fits used 168 input hours and 25 epochs at each origin. All historical profiles used the same local weekday and hour, with weights halving every 28 days. N$^2$DBN had lower MAE than both deep models for both outcomes in all eight weeks. Its original November MAEs were 7.18 for count and 26.00 minutes for duration. The hour-of-week median had the lowest monthly MAEs. Although 74.4\% of activity-hours were empty, it also beat N$^2$DBN in active hours (count 5.43 vs.~6.19, duration 24.54 vs.~27.13 minutes). Removing graph edges and latent variation changed monthly MAEs by less than 2\%.
 
-In July, OLS reduced PatchTST's median MAE from \(0.621\) to \(0.603\) and raised DLinear's from \(0.578\) to \(0.620\) relative to bottom-up. In August both models had higher median MAE with OLS. Both reconciliation methods gave zero gap on every series. Daily seasonal persistence had the lowest median MAE at both origins.
+Monthly \(t\) intervals assume four independent, approximately normal weekly MAEs (three degrees of freedom). Consecutive weeks may be correlated. An exact two-sided comparison with N$^2$DBN exchanges method labels within weeks. With only \(2^4=16\) assignments, the smallest possible \(p\) is 0.125, so no monthly difference reached 5\% significance.
 
-For N$^2$DBN we measured median relative gaps below \(10^{-16}\) at both origins. Its two largest July series MAEs were \(113.9\) and \(2773.3\), and its mean MSE was \(1.22\times10^6\). The same series had the largest August MAE (\(2907.7\)), while the next largest was \(1.012\). In a recursive coarse forecast a lag term \(\beta\log(1+x)\) multiplies the NB mean by \((1+x)^\beta\) before numerical clipping. Positive feedback can amplify an error in the total while allocation preserves coherence. These aggregate errors do not identify the cause for an individual series.
-
-\paragraph{Workflow forecasting.} BPI Challenge 2017 records when work starts, pauses, resumes and ends \citep{vandongen_bpic2017}. For four weekly origins in November 2016, our protocol compares N$^2$DBN, weekly persistence, DLinear and PatchTST on hourly work starts and active minutes, using 180 training days and a seven-day horizon.
+\begin{table}[t]
+\caption{BPI Challenge 2017 mean absolute error per activity-hour over four test weeks per month. Brackets give approximate pointwise 95\% confidence intervals.}
+\label{tab:bpic-forecast}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textit{November} & Count & Duration (min)\\
+\midrule
+N$^2$DBN, seasonal & 1.65\,[1.56, 1.73] & 7.35\,[6.92, 7.77]\\
+Without graph or latents & 1.64\,[1.52, 1.76] & 7.40\,[6.93, 7.88]\\
+Hour-of-week median & \textbf{1.54}\,[1.41, 1.68] & \textbf{6.61}\,[6.13, 7.09]\\
+Hour-of-week mean & 1.67\,[1.65, 1.70] & 6.96\,[6.66, 7.26]\\
+Repeat previous week & 1.98\,[1.79, 2.17] & 8.98\,[8.49, 9.46]\\
+PatchTST & 2.36\,[2.00, 2.72] & 10.43\,[9.38, 11.49]\\
+DLinear & 2.92\,[2.41, 3.44] & 13.10\,[12.06, 14.14]\\
+\midrule
+\textit{December} & Count & Duration (min)\\
+\midrule
+N$^2$DBN, seasonal & 1.77\,[1.54, 2.00] & 7.08\,[6.45, 7.71]\\
+Without graph or latents & 1.77\,[1.54, 2.01] & 6.96\,[5.90, 8.02]\\
+Hour-of-week median & \textbf{1.46}\,[1.09, 1.84] & \textbf{6.66}\,[5.17, 8.15]\\
+Hour-of-week mean & 1.70\,[1.29, 2.11] & 7.18\,[5.69, 8.67]\\
+Repeat previous week & 1.73\,[1.32, 2.14] & 8.37\,[6.93, 9.82]\\
+PatchTST & 2.04\,[1.77, 2.32] & 9.33\,[8.12, 10.53]\\
+DLinear & 2.45\,[2.33, 2.57] & 11.16\,[9.72, 12.61]\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Case Study}
 \label{sec:case-study}
-
-We apply N$^2$DBN to LifeSnaps, a four-month wearable and self-report study \citep{yfantidou_lifesnaps_2022}. We index resolutions by elapsed time since each participant entered and use the calendar as context. Without a ground-truth graph, we examine edge stability and compare observed and simulated behavior.
-
-\subsection{Data and Preparation}
-\label{sec:case-study:data}
-
-Of 71 published participants, 60 appear in the derived log and 51 meet our requirements of at least 56 observed days and 90\% day coverage. We select eight weeks from each participant's first Monday (80,640 minute slots). Mean day coverage was \(0.985\) before masking. We mark a day observed if it contains any event, exclude weeks with an unobserved day and simulate on the same schedule. On retained days we code minutes without a label as zero, which can include unrecorded episodes.
-
-The six targets are gym, mindfulness, nap, sleep, survey response and walk. Calendar encodings and scheduled notifications are exogenous. We relabel notification reads, mood surveys and step-goal surveys as \texttt{survey\_response} and keep each annotation. On \(97.1\%\) of participant-days with survey activity, the read count equals the sum of the other two counts. We round positive recorded durations to minutes with a one-minute floor. For a nonpositive survey duration, we assign a deterministic one- or two-second mark, which becomes one slot. That slot records the presence of a response and gives no measurement of time spent answering.
-
-Within each minute we sum starts and durations by label. For the pooled fit we use a Bernoulli response \(\mathbf 1\{X_t>0\}\) in observed at-risk minutes, a shifted NB mark for summed duration and hourly, daily and weekly predictors. We simulate at most one start per label and minute and aggregate deterministically. We use this fit for the case study and the top-down allocation model for the recovery experiment in Section~\ref{sec:exp:recovery}.
-
-\subsection{The Learned Structure}
-\label{sec:case-study:structure}
-
-The search scores $180$ candidates and accepts $23$ edges at a penalized threshold of $21.31$ nats (the natural-logarithm unit of information), against a permutation null with median $0.51$ nats and maximum $1604.0$ over the same candidate space. Of the $23$, sixteen are at the hour scale, twelve of them exogenous and four reading the target's own past; the day scale contributes four and the week scale three, all of them self edges; and none reads a different behavior label.
-
-Every selected calendar relation is at the hour scale. The four hour-scale self edges and all seven day- and week-scale edges indicate dependence on the target's own past. These are associations in the full panel. The half-panel refits below measure their reproducibility.
-
-\paragraph{A calendar column helps only at the scale where it varies.} We run the same search three times on the same panel, with the calendar columns withheld, offered at their identifying scale, and offered at every scale, accepting $21$, $23$ and $25$ edges. Offering them where they are identified is worth $2295.64$ nats of penalized log likelihood over withholding them, and offering them everywhere costs $33.90$ nats against the identifying-scale arm while selecting two more edges. The identifying scale of a calendar column is the finest scale at which a parent epoch spans one full period of it. The identifying-scale fit has the largest penalized score of the three.
-
-\paragraph{Falsification.} With no ground-truth graph, we grade the learned structure by what it declines to select, against a protocol we froze and hashed before the first fit. Of $78$ declared negatives, $72$ are structural, since the scheduled notification is exogenous and the axis cannot express an edge into it; the test stands on the remaining six and the search selects none. A sham label drawn independently of every column offers $362$ candidates and the search selects one, a false-positive rate of $0.003$. Of six declared positives, the search recovers both hour-scale ones at lags one and two, and selects the same-epoch read the protocol does not declare.
-
-We refit on $16$ complementary half-panels \citep{meinshausen_stability_2010}, and eight of the $23$ edges are reselected on at least three quarters, where the complementary-pairs bound allows at most $0.66$ low-probability candidates above that threshold. This separates the reportable graph from the accepted set, since the three edges with the largest standardized effects are among the five least often reselected, and two lag-two self edges into \texttt{nap} reach effects of $19.2$ and $-145.0$ on columns with far too little information to determine them. A coefficient of that size reports a nearly empty column, and stability selection removes it.
-
-\subsection{Fidelity of the Simulated Log}
-\label{sec:case-study:fidelity}
-
-We simulated five logs over the same cohort, observation schedule and window, and read each through the original panel reader. All five matched the 51 participants and observed slots. We found zero aggregation error for counts and durations at every scale.
-
-We compare observed and simulated episode counts in their original units in Table~\ref{tab:case-volume}.
 
 \begin{table}[t]
 \caption{Episode counts of the simulated LifeSnaps log against the observed one.}
@@ -717,24 +699,55 @@ Label & Observed & Drawn & N$^2$DBN & Baseline \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}[flushleft]\footnotesize
-\item Observed counts are from the fidelity extract. Drawn counts are means over five simulated logs. The final columns give simulated-to-observed ratios. We audited a separate extract.
+\item Observed counts are from the fidelity extract. Drawn counts are means over five simulated logs. The final columns give simulated-to-observed ratios. The observation audit used a separate extract.
 \item Summary, the mean absolute log ratio over \texttt{gym}, \texttt{nap}, \texttt{sleep} and \texttt{walk}.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
 
+LifeSnaps is a four-month wearable and self-report study \citep{yfantidou_lifesnaps_2022}. Resolutions are indexed by elapsed time since each participant entered, with calendar variables as context. In the absence of a ground-truth graph, we assess edge stability and compare observed and simulated behavior.
+
+\subsection{Data and Preparation}
+\label{sec:case-study:data}
+
+Of 71 published participants, 60 appear in the derived log and 51 meet the criteria of at least 56 observed days and 90\% day coverage. Each record spans eight weeks from the participant's first Monday (80,640 minute slots). Mean day coverage was \(0.985\) before masking. A day counted as observed if it contained any event. We excluded weeks with an unobserved day and simulated on the same schedule. On retained days, a zero denotes a minute without a recorded event for that label, which can include unrecorded episodes.
+
+The six targets are gym, mindfulness, nap, sleep, survey response and walk. Calendar encodings and scheduled notifications are exogenous. We relabel notification reads, mood surveys and step-goal surveys as \texttt{survey\_response} and keep each annotation. On \(97.1\%\) of participant-days with survey activity, the read count equals the sum of the other two counts. Positive durations were rounded to minutes with a one-minute floor. A nonpositive survey duration received a deterministic one- or two-second mark, which becomes one slot. That slot records the presence of a response and gives no measurement of time spent answering.
+
+Minute totals sum all starts and durations of a label. The pooled fit uses a Bernoulli response \(\mathbf 1\{X_t>0\}\) in observed at-risk minutes, a shifted NB mark for summed duration and hourly, daily and weekly predictors. It permits one simulated start per label and minute, followed by deterministic aggregation. The recovery experiment in Section~\ref{sec:exp:recovery} uses the top-down allocation model.
+
+\subsection{Temporal Dependencies in LifeSnaps}
+\label{sec:case-study:structure}
+
+The search scores $180$ candidates and accepts $23$ edges at a penalized threshold of $21.31$ nats (the natural-logarithm unit of information), against a permutation null with median $0.51$ nats and maximum $1604.0$ over the same candidate space. Of the $23$, sixteen are at the hour scale, twelve of them exogenous and four reading the target's own past; the day scale contributes four and the week scale three, all of them self edges; and none reads a different behavior label.
+
+Every selected calendar relation is at the hour scale. The four hour-scale self edges and all seven day- and week-scale edges indicate dependence on the target's own past. These are associations in the full panel. The half-panel refits below measure their reproducibility.
+
+\paragraph{Resolution of calendar predictors.} We repeated the search on the same panel with calendar predictors omitted, included at their identifying scale, or included at every scale. A predictor's identifying scale is the finest resolution at which a parent epoch spans one full period of that predictor. The fitted graphs had 21, 23 and 25 edges, respectively. Including predictors at their identifying scale increased the penalized log likelihood by \(2295.64\) nats over the fit without them. Including them at every scale reduced it by \(33.90\) nats relative to the identifying-scale fit.
+
+\paragraph{Positive and negative controls.} The controls were specified and hashed before fitting. Of 78 negative controls, 72 concern edges into the exogenous notification variable, which are excluded by construction. None of the six eligible negative-control edges was selected. One of 362 candidates involving an independently sampled label was selected, a false-positive rate of \(0.003\). Of six prespecified positive controls, the fit recovered both hourly dependencies at lags one and two. It also selected a same-epoch notification read outside those controls.
+
+We refit on $16$ complementary half-panels \citep{meinshausen_stability_2010}, and eight of the $23$ edges are reselected on at least three quarters, where the complementary-pairs bound allows at most $0.66$ low-probability candidates above that threshold. This separates the reportable graph from the accepted set, since the three edges with the largest standardized effects are among the five least often reselected, and two lag-two self edges into \texttt{nap} reach effects of $19.2$ and $-145.0$ on columns with far too little information to determine them. A coefficient of that size reports a nearly empty column, and stability selection removes it.
+
+\subsection{Observed and Simulated Episode Distributions}
+\label{sec:case-study:fidelity}
+
+We simulated five logs for the same cohort, observation schedule and window, and processed them with the original panel reader. All five matched the 51 participants and observed slots. Aggregation error was zero for counts and durations at every resolution.
+
+Episode counts are in their original units in Table~\ref{tab:case-volume}.
+
 For \texttt{gym}, \texttt{nap}, \texttt{sleep} and \texttt{walk}, the mean absolute log count ratio is \(0.034\), versus \(0.137\) for the intercept baseline. This fourfold difference applies to these four labels. Across all six labels the simulation averages \(9507.8\) episodes per log against \(14\,034\) observed, a shortfall of \(32.3\%\).
 
-Survey responses account for \(10\,162/14\,034=72.4\%\) of the observed episodes in the fidelity comparison. We generated \(5418.4\) per log on average, or \(53.3\%\) of the observed count. In a separate audit of 51 participants over 2681 retained participant-days, we counted \(10\,163\) survey annotations, all with nonpositive recorded duration. They occupied 5229 participant-minutes, including 4011 with two to four annotations. Counting one start per occupied minute thus retains \(5229/10\,163=51.5\%\) of the survey annotation count in this extract. For the other labels we found only three minutes with multiple starts, one for gym and two for mindfulness. Multiple starts per minute help explain the survey shortfall. The audit supplies no measured survey durations from which to estimate a duration effect. For mindfulness, the rarest label in the fidelity comparison, we generated \(132.2\) episodes against 68 observed.
+Survey responses account for \(10\,162/14\,034=72.4\%\) of the observed episodes in the fidelity comparison. The simulated mean was \(5418.4\) responses per log, or \(53.3\%\) of the observed count. In a separate audit of 51 participants over 2681 retained participant-days, we counted \(10\,163\) survey annotations, all with nonpositive recorded duration. They occupied 5229 participant-minutes, including 4011 with two to four annotations. Counting one start per occupied minute thus retains \(5229/10\,163=51.5\%\) of the survey annotation count in this extract. Only three minutes had multiple starts for other labels, one for gym and two for mindfulness. Multiple starts per minute help explain the survey shortfall. The audit supplies no measured survey durations from which to estimate a duration effect. For mindfulness, the rarest label, simulated counts averaged \(132.2\) episodes against 68 observed.
 
 Across the $46$ tested cells below, the standardized observed-to-simulated difference has median $|g| = 0.216$, interquartile range $[0.056, 0.507]$, and $91$ percent of cells below $|g| = 0.8$.
 
-\subsection{Preservation of Non-Stationarity}
+\subsection{Temporal Variation and Changepoint Recovery}
 \label{sec:case-study:nonstationarity}
 
 We compare 21 forms of non-stationarity over six labels and three calendar scales. The design covers 228 cells. Each eligible cell uses two one-sided equivalence tests at a declared tolerance with the participant as the sampling unit \citep{lakens_equivalence_2017}. We test a cell only where the observed panel supports one, leaving $182$ descriptive for a declared reason, $127$ of them because the tolerance falls inside the precision this cohort resolves.
 
-As a positive control, we compared one simulated replicate with the other four. Five of the 11 tested rows failed at the declared tolerance even across replicates drawn from the same model. These rows measured drift in seasonality amplitude, dispersion, factor share, and same-epoch and lagged dependence. Of the six remaining rows, we found agreement on four (normalized trend, the Dickey--Fuller and KPSS pair, coarsest-scale Haar detail energy share, and windowed maximum mean discrepancy). We found differences in the within-day harmonic profile and drift in persistence.
+As a positive control, we compared one simulated replicate with the other four. Five of the 11 tested rows failed at the declared tolerance even across replicates drawn from the same model. These rows measured drift in seasonality amplitude, dispersion, factor share, and same-epoch and lagged dependence. Four of the six remaining rows met the equivalence criterion (normalized trend, the Dickey--Fuller and KPSS pair, coarsest-scale Haar detail energy share, and windowed maximum mean discrepancy). The within-day harmonic profile and drift in persistence differed.
 
 We also estimate changepoints independently for each participant's observed and simulated series under a Poisson cost, then match the two sets of changepoints \citep{killick_optimal_2012}.
 
@@ -745,13 +758,13 @@ Between-participant dispersion, the coefficient of quartile variation over weekl
 \section{Conclusions}
 \label{sec:conclusions}
 
-We obtain exact aggregation by allocating counts and durations down the hierarchy. With approximate latent-state scores we obtain higher mean edge-recovery \(F_1\) than eight published learners at both scales with known edges. Against independent latent DBNs we gain \(0.440\) in middle-scale \(F_1\) and \(0.015\) at the coarsest scale. On QuitoBench, N$^2$DBN and both deep reconciliation methods produce coherent forecasts, including on series with large errors. Daily seasonal persistence has the lowest median MAE at both origins. On LifeSnaps, eight of 23 edges pass the stability threshold. We reproduce the counts of four labels within 7\% and undercount survey responses, the most frequent label, by nearly half.
+Allocating counts and durations within parent intervals guarantees exact aggregation. Mean edge-recovery \(F_1\) exceeded that of eight published learners at both scales with known edges. Against independent latent DBNs, the gains were \(0.440\) at the middle scale and \(0.015\) at the coarsest scale. On QuitoBench, N$^2$DBN significantly improved on repeating the last count. Its MAE advantage over repeating the previous day was inconclusive. On LifeSnaps, eight of 23 edges met the stability threshold. Simulated counts were within 7\% of observation for four labels. For survey responses, the most frequent label, the simulated count was about half the observed count.
 
 Future work includes bounding forecast lag coefficients and updating coarse parameters from finer observations.
 
 \section{Ethical Considerations}
 
-N$^2$DBN is fitted to logs of personal behavior, which are sensitive records, and a fitted model reproduces a participant's weekly rhythm closely enough to stand in for it. We use public datasets collected under their own consent procedures, LifeSnaps \citep{yfantidou_lifesnaps_2022} and anonymized application traffic \citep{xue_quitobench_2026}, we fit a single graph over the whole cohort so that no per-participant structure is published, and participant-level quantities appear only in aggregate. Two risks remain. Synthetic logs retain a per-participant level and should be handled as personal data until that level is withheld, and a model of habit persistence could support manipulative nudging if it were deployed outside the consent under which such logs are collected.
+N$^2$DBN is fitted to sensitive records of personal behavior. A fitted model can reproduce an individual's weekly activity pattern. LifeSnaps \citep{yfantidou_lifesnaps_2022} and anonymized application traffic \citep{xue_quitobench_2026} are public datasets collected under their respective consent procedures. For LifeSnaps we fitted a single cohort graph and report participant-level quantities only in aggregate. Synthetic logs retain individual patterns and should be treated as personal data while those patterns are identifiable. Models of habit persistence could also support manipulative interventions outside the original scope of consent.
 
 AI coding assistants (Claude Code, Anthropic, and Codex, OpenAI) were used in the implementation and documentation, and editing this manuscript; the authors take responsibility for the reported results. Overleaf's Writefull was used for grammar and spelling.
 

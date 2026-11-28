@@ -96,6 +96,25 @@ def _start(ds, graph) -> Tuple[list, MultiScaleDBNGraph]:
     return [deepcopy(p) for p in ds.params], deepcopy(graph)
 
 
+def test_sparse_seasonal_lags_define_the_search_and_ledger(dataset):
+    ds, graph = dataset
+    params, start = _start(ds, graph)
+    for k, level in enumerate(params, 1):
+        for dst in range(LABELS):
+            start.set_parents(k, dst, set())
+            level.parent_sets[dst] = set()
+    lags = {1: [2, 10], 2: [1]}
+    learner = TopDownSEM(
+        max_outer_iter=1,
+        verbose=0,
+        sstep_kwargs=dict(max_lag=[10, 1], candidate_lags=lags, max_indegree=1),
+    )
+    fitted, _, history = learner.fit(ds.data, params, start)
+    assert [s.n_candidates for s in history.support] == [2 * LABELS, LABELS]
+    for k, level in enumerate(fitted, 1):
+        assert all(d in lags[k] for ps in level.parent_sets.values() for _, d in ps)
+
+
 def _searched(sem: TopDownSEM, data, params, graph) -> Tuple[List[int], tuple]:
     """
     The scales the structure step actually ran at, and what the fit returned.

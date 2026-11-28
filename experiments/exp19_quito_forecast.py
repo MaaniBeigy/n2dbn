@@ -121,7 +121,14 @@ DEEP_CONTEXT = (864, 144, 14)
 DEEP_EPOCHS = 25
 
 
-def fit_once(counts: np.ndarray, panel: Panel, offset: int, total: int, seed: int):
+def fit_once(
+    counts: np.ndarray,
+    panel: Panel,
+    offset: int,
+    total: int,
+    seed: int,
+    candidate_lags=None,
+):
     """
     Parameters and graph fitted on one window, with the search budget declared.
 
@@ -136,11 +143,16 @@ def fit_once(counts: np.ndarray, panel: Panel, offset: int, total: int, seed: in
         The fitted parameters, graph and history.
     """
     train = window_to_multiscale(counts, panel, offset=offset, total_finest=total)
+    lags = (
+        SEARCH_LAGS
+        if candidate_lags is None
+        else {k: max(v) for k, v in candidate_lags.items()}
+    )
     start = initialize_from_data(
         train,
         M_k=[REGIMES] * train.K,
         r_k=[0] * train.K,
-        max_lag=[max(SEARCH_LAGS.values())] * train.K,
+        max_lag=[lags[k] for k in range(1, train.K + 1)],
         d_ctx=[train.get_C(k).shape[1] for k in range(1, train.K + 1)],
         seed=seed,
     )
@@ -152,7 +164,7 @@ def fit_once(counts: np.ndarray, panel: Panel, offset: int, total: int, seed: in
         outer_tol=OUTER_TOL,
         do_structure=True,
         verbose=0,
-        sstep_kwargs={"max_lag": dict(SEARCH_LAGS)},
+        sstep_kwargs={"max_lag": dict(lags), "candidate_lags": candidate_lags},
     )
     return sem.fit(train, start, graph)
 

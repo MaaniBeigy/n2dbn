@@ -12,16 +12,15 @@ sha256sum data/observed_lifesnaps_event_log.csv data/quito/test_min.parquet
 docker compose build tests
 ```
 
-Run the following checks on the server's copies of the data. Both QuitoBench commands refit all methods on the same series, including the original independent deep forecasts. Each output records the parquet SHA-256, training window, forecast origin, per-series errors and coherence. The extended split has a different origin and uses observations from the benchmark test period for training.
+The QuitoBench service fits all methods on the same 40 ten-minute series and evaluates a single 48-hour forecast at the published cutoff.
 
 ```bash
 docker compose run --rm lifesnaps-observation-audit
 docker compose run --rm latent-matched-recovery
-docker compose run --rm quito-forecast-reconciliation
-SPLIT=extended docker compose run --rm quito-forecast-reconciliation
+docker compose run --rm quito-ten-minute-forecast
 ```
 
-The LifeSnaps audit compares raw annotation counts with occupied participant-label-minutes on the observation mask used by the event model. Its `audit.json` records the source SHA-256, denominator for each label, simultaneous starts and duration recodings. The paired structure experiment writes `paired.csv` with both arms and their differences for each of 18 scenarios and three seeds. The forecast JSON distinguishes the sum of ten-minute predictions, the independent hourly prediction and its least-squares reconciliation. The summary includes the number of nonfinite errors per metric. Paper experiment containers mount `results/paper/` and each writes to its own service-named subdirectory. Historical `results/revision-parallel-*/` directories belong to a separate experimental implementation. The paper services do not read them. Table 3 uses the [July forecast results](results/paper/quito-forecast-reconciliation/reconciled-traffic_min_cutoff.json) and [August forecast results](results/paper/quito-forecast-reconciliation/reconciled-traffic_min_extended.json). The submitted LifeSnaps fit records input SHA-256 `fe8a2b019cec94b78968a40f55245eb8f5a6e4b5919eb6e94155eaafce10fb06`. The separate annotation audit cited in the text records `e3d372b60d6297413da2616e8e3b66ddd3803fec9afcd864b142cda14089f6b9`.
+The LifeSnaps audit compares raw annotation counts with occupied participant-label-minutes on the observation mask used by the event model. Its `audit.json` records the source SHA-256, denominator for each label, simultaneous starts and duration recodings. The paired structure experiment writes `paired.csv` with both arms and their differences for each of 18 scenarios and three seeds. For Table 3, the [selection record](results/paper/quito-ten-minute-forecast/validation.json) contains the three training-period validation scores for each configuration and the [forecast scores](results/paper/quito-ten-minute-forecast/forecast-scores.json) contain per-series errors and their medians. The submitted LifeSnaps fit records input SHA-256 `fe8a2b019cec94b78968a40f55245eb8f5a6e4b5919eb6e94155eaafce10fb06`. The separate annotation audit cited in the text records `e3d372b60d6297413da2616e8e3b66ddd3803fec9afcd864b142cda14089f6b9`.
 
 | Paper comparison | Compose service |
 | --- | --- |
@@ -31,13 +30,16 @@ The LifeSnaps audit compares raw annotation counts with occupied participant-lab
 | CalendarBench log fidelity | `calendarbench-log-fidelity` |
 | Agreement across resolutions | `cross-resolution-coherence` |
 | CalendarBench declared-rule recovery | `calendarbench-pooled-recovery`, `calendarbench-structure-baselines` |
-| QuitoBench original traffic forecast | `quito-traffic-forecast` |
-| QuitoBench independent, bottom-up and reconciled predictions | `quito-forecast-reconciliation` |
+| QuitoBench ten-minute and hourly forecasting | `quito-ten-minute-forecast` |
 | LifeSnaps coverage, recoding and multiplicity | `lifesnaps-preparation`, `lifesnaps-observation-audit` |
 | LifeSnaps graph, falsification and half-panel stability | `lifesnaps-graph-stability` |
 | LifeSnaps simulation, volume and changepoints | `lifesnaps-log-fidelity` |
 
-Run a service with `docker compose run --rm SERVICE`. Set `JOBS` for the parallel recovery and CalendarBench services. Both QuitoBench services default to the declared cutoff and 40 series. For a short server check, `LIMIT=1 docker compose run --rm quito-forecast-reconciliation` fits all forecast methods on the first eligible series. A subsequent full run replaces that split's JSON.
+Run a service with `docker compose run --rm SERVICE`. Set `JOBS` to choose the number of parallel fits in the QuitoBench, recovery and CalendarBench experiments. The QuitoBench fit uses July 10 through 27, then predicts all 288 ten-minute intervals on July 28 and 29. The hourly predictions are sums of six consecutive ten-minute predictions. Configuration selection uses the average of the median standardized MAEs at both resolutions on the three 48-hour validation windows beginning July 22, 24 and 26. The same rule selects the time-of-day mean's recency half-life. The archived arrays contain forecasts, observations and per-resolution training standard deviations in [ten-minute-forecasts.npz](results/paper/quito-ten-minute-forecast/ten-minute-forecasts.npz).
+
+For the selected N²DBN fit, the eligible delays were 1, 6 and 144 ten-minute intervals, 1 and 24 hours, and 1 day, with one parent allowed per target. Both deep models used 144 input intervals, a batch size of 16 and 25 epochs. The selected time-of-day mean averaged historical counts at each of the 144 clock times separately, halving the weight every two days.
+
+Run `python experiments/forecast_confidence_intervals.py` from the repository root to reproduce the intervals in Tables 3 and 4 from the archived predictions. Each benchmark's `forecast-intervals.csv` also gives paired differences (baseline error minus N²DBN error), pointwise 95% intervals, and raw and Holm-adjusted two-sided permutation p-values. A positive difference favors N²DBN.
 
 ## Forecasting workflow starts and active time
 
@@ -58,6 +60,15 @@ At midnight UTC on November 7, 14, 21 and 28, 2016, we fit each method on the pr
 We fit two regimes and no continuous factor at each of the hourly and daily resolutions, with two candidate hourly lags, seven daily lags, maximum in-degree one and up to six fitting sweeps. We supply daily and weekly calendar terms at their respective resolutions. At each origin we initialize each regime from its fitted terminal marginal and average 64 simulated future paths using observed count and duration lags. We compare with weekly persistence and direct hourly DLinear and PatchTST forecasts using one week of input, one week of output and 25 training epochs. All methods receive the same historical starts and active times. We score hourly forecast MAE separately in starts and active minutes. We retain errors by activity and origin. Each hourly NPZ file contains observations and forecasts, with columns ordered as starts followed by active seconds in the saved activity order.
 
 The service writes `interval-audit.json` and `hourly-forecasts.json` in `results/paper/bpic2017-workflow-forecast/`. The comparison has its own protocol on a public BPM log. The reported QuitoBench results use a different dataset and task.
+
+The seasonal structure experiment uses the same event log and targets. At each forecast origin we fit an Amsterdam hour-of-week profile on the preceding 180 days, giving observations half the weight for every 28 days of age. We use this profile to initialize the hourly and daily predictors. We fit two regimes and one continuous factor per resolution and allow up to three parents per activity. We search hourly delays of 24 and 168 hours and daily delays of 1, 7 and 14 days. We choose between the hourly mean and median of 128 simulated paths on four October weeks. We keep that choice for the four original November weeks and four further weeks beginning December 5, 12, 19 and 26. Each simulated path preserves its sampled daily totals. Hourly marginal medians need not sum to the median daily total.
+
+```sh
+docker compose build bpic2017-seasonal-structure-forecast
+docker compose run --rm bpic2017-seasonal-structure-forecast
+```
+
+We refit DLinear and PatchTST at every test origin with the same 25-epoch settings as the original experiment. We also score the local hour-of-week mean and median directly, repeat the previous week, and refit the same nested calendar model with one regime, no continuous factor and an empty graph. We save the October selection, per-origin graphs and hourly predictions, and the November and December comparisons in `results/paper/bpic2017-seasonal-structure-forecast/`.
 
 ## Data
 

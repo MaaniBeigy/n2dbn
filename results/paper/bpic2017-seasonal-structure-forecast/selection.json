@@ -1,0 +1,80 @@
+{
+  "training_days": 180,
+  "horizon_hours": 168,
+  "simulations": 128,
+  "seed": 2026,
+  "regimes": [
+    2,
+    2
+  ],
+  "factor_dimensions": [
+    1,
+    1
+  ],
+  "candidate_lags": {
+    "1": [
+      24,
+      168
+    ],
+    "2": [
+      1,
+      7,
+      14
+    ]
+  },
+  "max_parents": 3,
+  "calendar_half_life_days": 28,
+  "torch_version": "2.15.0+cpu",
+  "origins": {
+    "validation": [
+      "2016-10-03",
+      "2016-10-10",
+      "2016-10-17",
+      "2016-10-24"
+    ],
+    "replication": [
+      "2016-11-07",
+      "2016-11-14",
+      "2016-11-21",
+      "2016-11-28"
+    ],
+    "confirmation": [
+      "2016-12-05",
+      "2016-12-12",
+      "2016-12-19",
+      "2016-12-26"
+    ]
+  },
+  "validation": {
+    "calendar-profile": {
+      "start_mae": 1.8632392123069534,
+      "active_minutes_mae": 7.0725566309089185
+    },
+    "calendar-median": {
+      "start_mae": 1.748325892857143,
+      "active_minutes_mae": 6.669140625000001
+    },
+    "weekly-persistence": {
+      "start_mae": 2.429873511904762,
+      "active_minutes_mae": 9.021329365079366
+    },
+    "n2dbn-mean": {
+      "start_mae": 1.8788917178199407,
+      "active_minutes_mae": 7.529666767423115
+    },
+    "n2dbn-median": {
+      "start_mae": 1.818080357142857,
+      "active_minutes_mae": 7.458291480654761
+    },
+    "no-graph-no-latents-mean": {
+      "start_mae": 1.8515581403459822,
+      "active_minutes_mae": 7.358794584728423
+    },
+    "no-graph-no-latents-median": {
+      "start_mae": 1.8391927083333335,
+      "active_minutes_mae": 7.858066716269842
+    }
+  },
+  "selected_point_forecast": "median",
+  "selection": "Equal weight on starts and minutes MAE relative to weekly persistence"
+}
