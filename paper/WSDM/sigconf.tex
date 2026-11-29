@@ -144,7 +144,7 @@
 %% The abstract is a short summary of the work to be presented in the
 %% article.
 \begin{abstract}
-Web, mobile, and wearable systems log human activity as timestamped events with durations. Dynamic Bayesian network (DBN) structure learning identifies such dependencies, and standard formulations fix one granularity and assume stationarity. Human activity logs violate both, since dependence changes over time and behaviors span minutes to weeks, and fitting one granularity at a time gives disagreeing answers. We present the nested non-stationary dynamic Bayesian network (N$^2$DBN) which models event starts and durations jointly under a zero-inflated negative binomial emission at the coarsest resolution and constrained Dirichlet-multinomial allocation below it, so coarser counts are deterministic sums needing no reconciliation. A regime chain and a latent factor model the non-stationarity, and variational Structural Expectation-Maximization with resolution-aware search learns the graph top-down across timescales. In simulated experiments with ground truth, it recovers more structure than eight published learners, among them hill climbing, exhaustive search, greedy equivalence search, and Peter-Clark. It alone reaches a structural error below the empty graph and on CalendarBench, whose generator declares known temporal patterns, it matches the strongest baselines on recovered rules with far fewer spurious edges. On LifeSnaps, the simulations preserved normalized trends and coarse-scale drift in the tested comparisons and reproduced weekly changepoints for gym and nap (F1=0.961 for each). Across five simulated logs, mean counts for gym, nap, sleep and walk differed from the observed totals by 1.5--6.3\%. Survey responses were reproduced at 53\% because several records shared a minute and the model allows one start per minute, whereas mindfulness, the rarest label, was over-simulated because its episodes concentrate in ~27\% of participants. On QuitoBench, N$^2$DBN had lower mean absolute error (MAE) than PatchTST and DLinear at hourly and 10-minute resolutions. On BPI Challenge 2017, n2DBN showed lower duration MAE than both of these models. Code and data are available at \url{https://github.com/MaaniBeigy/n2dbn}.
+Web, mobile, and wearable systems log human activity as timestamped events with durations. Dynamic Bayesian network (DBN) structure learning identifies such dependencies, and standard formulations fix one granularity and assume stationarity. Human activity logs violate both, since dependence changes over time and behaviors span minutes to weeks, and fitting one granularity at a time gives disagreeing answers. We present the nested non-stationary dynamic Bayesian network (N$^2$DBN) which models event starts and durations jointly under a zero-inflated negative binomial emission at the coarsest resolution and constrained Dirichlet-multinomial allocation below it, so coarser counts are deterministic sums needing no reconciliation. A regime chain and a latent factor model the non-stationarity, and variational Structural Expectation-Maximization with resolution-aware search learns the graph top-down across timescales. In simulated experiments with ground truth, it recovers more structure than eight published learners, among them hill climbing, exhaustive search, greedy equivalence search, and Peter-Clark. It alone reaches a structural error below the empty graph and on CalendarBench, whose generator declares known temporal patterns, it matches the strongest baselines on recovered rules with far fewer spurious edges. On LifeSnaps, the simulations preserved normalized trends and coarse-scale drift in the tested comparisons and reproduced weekly changepoints for gym and nap (F1=0.961 for each). Across five simulated logs, mean counts for gym, nap, sleep and walk differed from the observed totals by 1.5--6.3\%. Survey responses were reproduced at 53\% because several records shared a minute and the model allows one start per minute, whereas mindfulness, the rarest label, was over-simulated because its episodes concentrate in ~27\% of participants. On QuitoBench, N$^2$DBN had lower mean absolute error (MAE) than PatchTST and DLinear at hourly and 10-minute resolutions. Code and data are available at \url{https://github.com/MaaniBeigy/n2dbn}.
 
 \end{abstract}
 
@@ -488,7 +488,7 @@ For structure recovery, the hierarchy, latent dimensions and lag and degree boun
 \section{Experiments}
 \label{sec:experiments}
 
-Our experiments evaluate graph recovery against known edges, simulation accuracy on CalendarBench, and agreement across resolutions. The forecasting datasets are QuitoBench traffic and BPI Challenge 2017 workflow activity counts and durations. The experiment scripts are available at \url{https://github.com/MaaniBeigy/n2dbn}.
+Our experiments evaluate graph recovery against known edges, simulation accuracy on CalendarBench, and agreement across resolutions. The forecasting dataset is QuitoBench traffic. The experiment scripts are available at \url{https://github.com/MaaniBeigy/n2dbn}.
 
 \subsection{Structure Recovery}
 \label{sec:exp:recovery}
@@ -602,7 +602,7 @@ Among the three daily rules, only the dependence of walking on the previous day'
 
 None of the methods recovered the seven-day gym rule. It was eligible at the week scale for N$^2$DBN at every cohort size and outside the daily learners' lag bounds. The preregistered recall prediction at 30 participants was \(0.604\), compared with observed recall of \(0.333\).
 
-\section{Forecasting Benchmarks}
+\section{Forecasting Benchmark}
 \label{sec:exp:forecast}
 
 \paragraph{QuitoBench traffic.} Each method used July 10--27, 2023 (18 days) to forecast the next 48 hours at the published cutoff \citep{xue_quitobench_2026}. We selected the first 40 of 773 series by identifier with positive counts for each of \texttt{ind\_2} through \texttt{ind\_5} in the first 12 days. We zeroed values at or below \(10^{-4}\) and rounded the rest. Counts were uncapped and duration inputs zero because QuitoBench records no durations.
@@ -637,37 +637,6 @@ Seasonal naive, daily & 0.565 & 0.444 & 1.359 & 0.113\\
 \end{table}
 
 In Table~\ref{tab:exp-forecast} we summed six predictions per hour, divided errors by each variable's training standard deviation (floor \(10^{-8}\)), and averaged absolute or squared errors across times and variables within series. Because every method is scored on the same 40 series, we tested each baseline against N$^2$DBN with exact two-sided Wilcoxon signed-rank tests on the paired per-series errors, Holm-adjusted within each metric across the four baselines. N$^2$DBN's MAE was significantly lower than DLinear's, PatchTST's and the last-observation naive's at both resolutions (Holm-adjusted \(p<0.001\)), and its MSE was significantly lower than the naive's and PatchTST's at both resolutions and than the daily seasonal naive's at ten-minute resolution. The MAE difference against the daily seasonal naive and the MSE differences against DLinear were not significant. All methods had large standardized errors on series 4308, where an hourly count fell to 1152 from a training range of 2304 to 2305. For this series, hourly MAE reached 91.25 for N$^2$DBN, compared with its median of 0.549 across the 40 series.
-
-\paragraph{BPI Challenge 2017.} For each case, activity and worker, we paired a start or resumption with a suspension or completion \citep{vandongen_bpic2017}. Count and duration are the number and total active minutes of segments beginning in an hour. Concurrent work can yield several segments and over 60 minutes per hour, so allocation was uncapped. Each seven-day forecast covered eight activities using 180 days of history and only segments completed by the origin.
-
-Each activity's local hour-of-week profile supplied initial daily totals and hourly allocation weights. Both scales used two regimes, one factor and up to three parents at lags of 24 or 168 hours and 1, 7 or 14 days. On four October validation weeks, hourly medians of 128 simulated paths beat path means on average after scaling both MAEs by weekly persistence. Each path preserves daily totals. Separate hourly medians need not sum to the daily median.
-
-We forecast from four Mondays per month starting November 7 and December 5 (Table~\ref{tab:bpic-forecast}). DLinear and PatchTST fits used 168 input hours and 25 epochs at each origin. All historical profiles used the same local weekday and hour, with weights halving every 28 days. N$^2$DBN had lower MAE than both deep models for both outcomes in all eight weeks. Its original November MAEs were 7.18 for count and 26.00 minutes for duration. The hour-of-week median had the lowest monthly MAEs. Although 74.4\% of activity-hours were empty, it also beat N$^2$DBN in active hours (count 5.43 vs.~6.19, duration 24.54 vs.~27.13 minutes). Removing graph edges and latent variation changed monthly MAEs by less than 2\%.
-
-Because all methods are scored on the same eight origin weeks, Table~\ref{tab:bpic-forecast} also reports exact two-sided Wilcoxon signed-rank tests of each baseline against N$^2$DBN on the eight paired weekly MAEs, Holm-adjusted per outcome over the six baselines. N$^2$DBN's MAE was significantly lower than DLinear's and PatchTST's for both outcomes (Holm-adjusted \(p=0.047\)), and its duration MAE was also significantly lower than repeating the previous week; the hour-of-week median was significantly lower than N$^2$DBN on duration. Within one month the tests use four pairs, so the smallest attainable two-sided \(p\) is \(0.125\).
-
-\begin{table}[t]
-\caption{BPI Challenge 2017 mean absolute error per activity-hour. November and December columns average four test weeks per month. $p$ values are exact two-sided Wilcoxon signed-rank tests of each baseline against N$^2$DBN on the eight paired weekly MAEs, Holm-adjusted within each outcome across the six baselines.}
-\label{tab:bpic-forecast}
-\centering
-\footnotesize
-\setlength{\tabcolsep}{2pt}
-\begin{tabular}{@{}lrrrrrr@{}}
-\toprule
-& \multicolumn{2}{c}{November} & \multicolumn{2}{c}{December} & \multicolumn{2}{c}{$p$, 8 weeks}\\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
-& Count & Dur. & Count & Dur. & Count & Dur.\\
-\midrule
-N$^2$DBN, seasonal & 1.65 & 7.35 & 1.77 & 7.08 & --- & ---\\
-Without graph or latents & 1.64 & 7.40 & 1.77 & 6.96 & 1.000 & 0.945\\
-Hour-of-week median & \textbf{1.54} & \textbf{6.61} & \textbf{1.46} & \textbf{6.66} & 0.063 & 0.047\\
-Hour-of-week mean & 1.67 & 6.96 & 1.70 & 7.18 & 1.000 & 0.500\\
-Repeat previous week & 1.98 & 8.98 & 1.73 & 8.37 & 0.328 & 0.047\\
-PatchTST & 2.36 & 10.43 & 2.04 & 9.33 & 0.047 & 0.047\\
-DLinear & 2.92 & 13.10 & 2.45 & 11.16 & 0.047 & 0.047\\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \section{Case Study}
 \label{sec:case-study}

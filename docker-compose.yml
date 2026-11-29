@@ -128,20 +128,6 @@ services:
       python -m experiments.quito_ten_minute_forecast
       --workers ${JOBS:-4} --output-dir results/paper/quito-ten-minute-forecast
 
-  bpic2017-workflow-forecast:
-    <<: *data
-    command: >-
-      python -m experiments.bpic2017_workflow_forecast
-      --input data/bpic2017/workflow.xes.gz
-      --output-dir results/paper/bpic2017-workflow-forecast
-
-  bpic2017-seasonal-structure-forecast:
-    <<: *data
-    command: >-
-      python -m experiments.bpic2017_seasonal_structure_forecast
-      --input data/bpic2017/workflow.xes.gz
-      --output-dir results/paper/bpic2017-seasonal-structure-forecast
-
   lifesnaps-observation-audit:
     <<: *data
     command: >-
