@@ -4,7 +4,7 @@ The WSDM manuscript reports synthetic structure recovery with a top-down allocat
 
 ## Paper experiments
 
-From the repository root on the server, record the input files and build the CPU image once.
+From the repository root on the server, record the input files and build the CPU image once, and again after any pull that changes source (the image bakes in the code; `compose run` does not rebuild it).
 
 ```bash
 git rev-parse HEAD
