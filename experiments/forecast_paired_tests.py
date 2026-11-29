@@ -23,6 +23,16 @@ RESULTS = Path(__file__).resolve().parents[1] / "results" / "paper"
 QUITO_METHODS = ["Seasonal naive", "Naive", "N2DBN/recent-days", "DLinear/24h-b16", "PatchTST/24h-b16"]
 QUITO_REFERENCE = "N2DBN/recent-days"
 
+# Table 3 method name -> method name in the per-resolution reconciliation summary,
+# which carries the relative coherence gap (coh_rel) used for the Coh. column.
+QUITO_COHERENCE_SOURCE = {
+    "N2DBN/recent-days": "n2dbn",
+    "Naive": "naive",
+    "Seasonal naive": "snaive-day",
+    "DLinear/24h-b16": "dlinear",
+    "PatchTST/24h-b16": "patchtst",
+}
+
 
 def holm(pvalues):
     """Holm step-down adjusted p-values, returned in the input order."""
@@ -39,7 +49,7 @@ def holm(pvalues):
 
 def save(folder, rows):
     fields = ["period", "method", "metric", "units", "estimate", "difference_vs_n2dbn",
-              "p_wilcoxon", "p_holm"]
+              "p_wilcoxon", "p_holm", "coh_rel", "coh_k1_rel", "coh_k2_rel"]
     with (folder / "forecast-paired-tests.csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
@@ -69,6 +79,16 @@ def quito():
             ])
             np.testing.assert_allclose(np.median(scores[method], axis=0), expected)
 
+    reconciled = json.loads(
+        (RESULTS / "quito-forecast-reconciliation" / "reconciled-traffic_min_cutoff.json").read_text()
+    )
+    coherence = {name: reconciled["summary"][source]["coh_rel"]
+                 for name, source in QUITO_COHERENCE_SOURCE.items()}
+    # Present once the quito-reconciliation refit has run (per-level relative gaps).
+    per_level = {name: {k: reconciled["summary"][source].get(k)
+                        for k in ("coh_k1_rel", "coh_k2_rel")}
+                 for name, source in QUITO_COHERENCE_SOURCE.items()}
+
     rows = []
     for column, metric in enumerate(report["metrics"]):
         pvalues = {name: paired_pvalue(scores[name][:, column], scores[QUITO_REFERENCE][:, column])
@@ -80,7 +100,9 @@ def quito():
             values = scores[name][:, column]
             estimate = np.median(values)
             row = dict(period="July 28 cutoff", method=name, metric=metric, units=n,
-                       estimate=estimate)
+                       estimate=estimate, coh_rel=coherence[name],
+                       coh_k1_rel=per_level[name]["coh_k1_rel"],
+                       coh_k2_rel=per_level[name]["coh_k2_rel"])
             if name != QUITO_REFERENCE:
                 row.update(difference_vs_n2dbn=estimate - np.median(scores[QUITO_REFERENCE][:, column]),
                            p_wilcoxon=pvalues[name][0], p_holm=pvalues[name][1])

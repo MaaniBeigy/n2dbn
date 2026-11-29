@@ -128,6 +128,19 @@ services:
       python -m experiments.quito_ten_minute_forecast
       --workers ${JOBS:-4} --output-dir results/paper/quito-ten-minute-forecast
 
+  # Refit every method once per resolution at the cutoff and extended splits and
+  # rewrite the reconciliation JSON with per-level relative coherence gaps
+  # (coh_k1_rel, coh_k2_rel).  Set DEVICE=cuda on a host whose image has CUDA torch.
+  quito-reconciliation:
+    <<: *data
+    command: >-
+      sh -c "python -m experiments.exp19_quito_forecast --panel min --split cutoff
+      --compare-reconciliation --device ${DEVICE:-cpu}
+      --output-dir results/paper/quito-forecast-reconciliation &&
+      python -m experiments.exp19_quito_forecast --panel min --split extended
+      --compare-reconciliation --device ${DEVICE:-cpu}
+      --output-dir results/paper/quito-forecast-reconciliation"
+
   lifesnaps-observation-audit:
     <<: *data
     command: >-

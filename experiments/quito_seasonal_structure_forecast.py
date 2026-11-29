@@ -30,6 +30,7 @@ from src.evaluation.forecast_metrics import (
     mae,
     mse,
     relative_coherence,
+    relative_coherence_per_level,
     standardize,
     train_scaler,
 )
@@ -112,6 +113,7 @@ def score(levels, window, truth, mean, sd):
         mse=mse(truth, forecast),
         **coherence_error(levels, window.hierarchy),
         coh_rel=relative_coherence(levels, window.hierarchy),
+        **relative_coherence_per_level(levels, window.hierarchy),
     )
     if not np.isfinite(list(stats.values())).all():
         raise ValueError("Nonfinite QuitoBench score")

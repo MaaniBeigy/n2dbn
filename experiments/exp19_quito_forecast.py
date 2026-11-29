@@ -78,6 +78,7 @@ from src.evaluation.forecast_metrics import (
     mae,
     mse,
     relative_coherence,
+    relative_coherence_per_level,
     standardize,
     train_scaler,
 )
@@ -390,6 +391,7 @@ def one_series(
                     "mse": mse(truth, standardize(at_scale, mean, sd)),
                     **coherence_error(levels, window.hierarchy),
                     "coh_rel": relative_coherence(levels, window.hierarchy),
+                    **relative_coherence_per_level(levels, window.hierarchy),
                 }
             )
     return rows

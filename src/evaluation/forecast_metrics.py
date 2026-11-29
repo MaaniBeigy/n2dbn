@@ -147,3 +147,31 @@ def relative_coherence(
     gap = coherence_error(forecasts, hierarchy)["coh"]
     scale = float(np.mean(np.abs(np.asarray(forecasts[-1], dtype=float))))
     return gap / max(scale, _SD_FLOOR)
+
+
+def relative_coherence_per_level(
+    forecasts: Sequence[np.ndarray], hierarchy: ScaleHierarchy
+) -> Dict[str, float]:
+    """
+    The coherence gap of each adjacent scale pair, relative to that pair's parent.
+
+    `coh_k{k}_rel` is the mean absolute discrepancy between the sum of the
+    scale-`k-1` forecasts and the scale-`k` forecast, divided by the mean
+    absolute scale-`k` forecast, so each resolution's own incoherence is
+    readable separately (e.g. ten-minute versus hourly in `coh_k1_rel`,
+    hourly versus daily in `coh_k2_rel`).
+
+    Args:
+        forecasts: one `(H_k, L)` forecast per scale, finest first.
+        hierarchy: the ladder the forecasts sit on.
+
+    Returns:
+        `coh_k{k}_rel` for every adjacent pair.
+    """
+    gaps = coherence_error(forecasts, hierarchy)
+    out: Dict[str, float] = {}
+    for k in range(1, hierarchy.K):
+        above = np.atleast_2d(np.asarray(forecasts[k], dtype=float))
+        scale = float(np.mean(np.abs(above)))
+        out[f"coh_k{k}_rel"] = gaps[f"coh_k{k}"] / max(scale, _SD_FLOOR)
+    return out
