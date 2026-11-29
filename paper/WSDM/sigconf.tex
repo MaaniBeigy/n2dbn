@@ -253,9 +253,7 @@ An epoch at scale \(k\) is a contiguous interval of wall-clock time, and the chi
 
 Let \(\mathcal{L}\) be the finite set of event labels, with \(L=\lvert\mathcal{L}\rvert\). For each scale \(k\), epoch \(t \in \mathcal{T}^{(k)}\), and label \(\ell \in \mathcal{L}\), the observed variable \(X_t^{(k,\ell)} \in \mathbb{N}_0\) records the number of episodes of label \(\ell\) that start in epoch \(t\), while \(Y_t^{(k,\ell)} \in \mathbb{N}_0\) records the total duration, measured in slots, of those episodes. Each epoch also has a vector of observed context features \(\mathcal{K}_t^{(k)} \in \mathbb{R}^{d_k}\), such as calendar features (e.g., time of day, day of week, season) or intervention status.
 
-Counting durations in slots keeps both observed variables on the integer lattice, allowing the same allocation law to be used for counts and durations at every scale. The full duration of an episode is assigned to the epoch in which that episode starts. Therefore, \(Y_t^{(k,\ell)}\) may include a duration that extends beyond the end of epoch \(t\); it does not represent only the time for which label \(\ell\) is active within that epoch. Two structural constraints follow from this finest-scale representation.
-
-First, for event logs with at most one start per label and slot and a positive mark per episode, the atomic start and duration support is
+Durations are counted in slots, the finest epochs. Counts and durations are then both integers, so the same allocation law can split a parent total into its child epochs for both. An episode's full duration is booked to the epoch in which it starts. Therefore \(Y_t^{(k,\ell)}\) is the total duration of episodes that start in epoch \(t\). Such an episode can run past the end of epoch \(t\), so \(Y_t^{(k,\ell)}\) can exceed the epoch's own length. It is not the time label \(\ell\) was active during epoch \(t\). Two structural constraints follow from this representation. First, the atomic start and duration support is
 \begin{equation}
   \begin{aligned}
     X_t^{(1,\ell)}&\in\{0,1\}, &
