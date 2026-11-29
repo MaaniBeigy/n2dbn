@@ -610,33 +610,33 @@ None of the methods recovered the seven-day gym rule. It was eligible at the wee
 Each fit used one series. Validation on July 22--23, 24--25 and 26--27 selected configurations by average median MAE across both resolutions. DLinear and PatchTST used 24 input hours to predict 288 ten-minute counts. N$^2$DBN used ten-minute, hourly and daily counts, two regimes and one factor per scale, and at most one lagged parent per target. Its initial daily profile averaged counts at each clock time with a two-day half-life. Naive repeated the final count. Seasonal naive repeated the final day's 144 counts twice.
 
 \begin{table}[t]
-\caption{QuitoBench median errors across 40 series at the July 28 cutoff. Brackets give pointwise 95\% confidence intervals.}
+\caption{QuitoBench median errors across 40 series at the July 28 cutoff. $p$ values are exact two-sided Wilcoxon signed-rank tests of each baseline against N$^2$DBN on the paired per-series errors, Holm-adjusted within each metric across the four baselines; values below \(0.001\) are censored to \(<0.001\) and below \(0.0001\) to \(<0.0001\).}
 \label{tab:exp-forecast}
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lrr@{}}
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
-\textit{Ten-minute counts} & MAE & MSE\\
+\textit{Ten-minute counts} & MAE & $p$ & MSE & $p$\\
 \midrule
-N$^2$DBN & \textbf{0.450}\,[0.317, 0.553] & 0.802\,[0.595, 1.341]\\
-DLinear & 0.491\,[0.404, 0.584] & \textbf{0.791}\,[0.613, 1.327]\\
-PatchTST & 0.507\,[0.404, 0.647] & 0.931\,[0.594, 1.493]\\
-Naive (last observation) & 0.833\,[0.756, 0.982] & 1.904\,[1.484, 2.249]\\
-Seasonal naive, daily & 0.456\,[0.356, 0.582] & 1.257\,[0.598, 1.725]\\
+N$^2$DBN & \textbf{0.450} & --- & 0.802 & ---\\
+DLinear & 0.491 & $<0.001$ & \textbf{0.791} & 0.253\\
+PatchTST & 0.507 & $<0.001$ & 0.931 & 0.037\\
+Naive (last observation) & 0.833 & $<0.0001$ & 1.904 & $<0.0001$\\
+Seasonal naive, daily & 0.456 & 0.242 & 1.257 & 0.029\\
 \midrule
-\textit{Hourly totals} & MAE & MSE\\
+\textit{Hourly totals} & MAE & $p$ & MSE & $p$\\
 \midrule
-N$^2$DBN & \textbf{0.549}\,[0.355, 0.698] & 0.812\,[0.559, 1.241]\\
-DLinear & 0.583\,[0.420, 0.803] & \textbf{0.753}\,[0.585, 2.179]\\
-PatchTST & 0.624\,[0.467, 0.804] & 0.909\,[0.570, 2.142]\\
-Naive (last observation) & 1.150\,[0.923, 1.502] & 2.672\,[1.579, 4.347]\\
-Seasonal naive, daily & 0.565\,[0.345, 0.793] & 1.359\,[0.570, 2.368]\\
+N$^2$DBN & \textbf{0.549} & --- & 0.812 & ---\\
+DLinear & 0.583 & $<0.001$ & \textbf{0.753} & 0.170\\
+PatchTST & 0.624 & $<0.001$ & 0.909 & 0.035\\
+Naive (last observation) & 1.150 & $<0.0001$ & 2.672 & $<0.0001$\\
+Seasonal naive, daily & 0.565 & 0.444 & 1.359 & 0.113\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-In Table~\ref{tab:exp-forecast} we summed six predictions per hour, divided errors by each variable's training standard deviation (floor \(10^{-8}\)), and averaged absolute or squared errors across times and variables within series. At this cutoff, we obtained 95\% percentile intervals by resampling whole series as independent units (49,999 draws). All four intervals for N$^2$DBN lay below those for the last-observation baseline. Its MAE intervals overlapped those for DLinear, PatchTST and daily seasonal naive at both resolutions. All methods had large standardized errors on series 4308, where an hourly count fell to 1152 from a training range of 2304 to 2305. For this series, hourly MAE reached 91.25 for N$^2$DBN, compared with its median of 0.549 across the 40 series.
+In Table~\ref{tab:exp-forecast} we summed six predictions per hour, divided errors by each variable's training standard deviation (floor \(10^{-8}\)), and averaged absolute or squared errors across times and variables within series. Because every method is scored on the same 40 series, we tested each baseline against N$^2$DBN with exact two-sided Wilcoxon signed-rank tests on the paired per-series errors, Holm-adjusted within each metric across the four baselines. N$^2$DBN's MAE was significantly lower than DLinear's, PatchTST's and the last-observation naive's at both resolutions (Holm-adjusted \(p<0.001\)), and its MSE was significantly lower than the naive's and PatchTST's at both resolutions and than the daily seasonal naive's at ten-minute resolution. The MAE difference against the daily seasonal naive and the MSE differences against DLinear were not significant. All methods had large standardized errors on series 4308, where an hourly count fell to 1152 from a training range of 2304 to 2305. For this series, hourly MAE reached 91.25 for N$^2$DBN, compared with its median of 0.549 across the 40 series.
 
 \paragraph{BPI Challenge 2017.} For each case, activity and worker, we paired a start or resumption with a suspension or completion \citep{vandongen_bpic2017}. Count and duration are the number and total active minutes of segments beginning in an hour. Concurrent work can yield several segments and over 60 minutes per hour, so allocation was uncapped. Each seven-day forecast covered eight activities using 180 days of history and only segments completed by the origin.
 
@@ -644,35 +644,27 @@ Each activity's local hour-of-week profile supplied initial daily totals and hou
 
 We forecast from four Mondays per month starting November 7 and December 5 (Table~\ref{tab:bpic-forecast}). DLinear and PatchTST fits used 168 input hours and 25 epochs at each origin. All historical profiles used the same local weekday and hour, with weights halving every 28 days. N$^2$DBN had lower MAE than both deep models for both outcomes in all eight weeks. Its original November MAEs were 7.18 for count and 26.00 minutes for duration. The hour-of-week median had the lowest monthly MAEs. Although 74.4\% of activity-hours were empty, it also beat N$^2$DBN in active hours (count 5.43 vs.~6.19, duration 24.54 vs.~27.13 minutes). Removing graph edges and latent variation changed monthly MAEs by less than 2\%.
 
-Monthly \(t\) intervals assume four independent, approximately normal weekly MAEs (three degrees of freedom). Consecutive weeks may be correlated. For duration, the N$^2$DBN interval lay below those of both deep models in both months. For count, it lay below DLinear's interval in both months and PatchTST's in November. The December count intervals for N$^2$DBN and PatchTST overlapped.
+Because all methods are scored on the same eight origin weeks, Table~\ref{tab:bpic-forecast} also reports exact two-sided Wilcoxon signed-rank tests of each baseline against N$^2$DBN on the eight paired weekly MAEs, Holm-adjusted per outcome over the six baselines. N$^2$DBN's MAE was significantly lower than DLinear's and PatchTST's for both outcomes (Holm-adjusted \(p=0.047\)), and its duration MAE was also significantly lower than repeating the previous week; the hour-of-week median was significantly lower than N$^2$DBN on duration. Within one month the tests use four pairs, so the smallest attainable two-sided \(p\) is \(0.125\).
 
 \begin{table}[t]
-\caption{BPI Challenge 2017 mean absolute error per activity-hour over four test weeks per month. Brackets give approximate pointwise 95\% confidence intervals.}
+\caption{BPI Challenge 2017 mean absolute error per activity-hour. November and December columns average four test weeks per month. $p$ values are exact two-sided Wilcoxon signed-rank tests of each baseline against N$^2$DBN on the eight paired weekly MAEs, Holm-adjusted within each outcome across the six baselines.}
 \label{tab:bpic-forecast}
 \centering
 \footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lrr@{}}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lrrrrrr@{}}
 \toprule
-\textit{November} & Count & Duration (min)\\
+& \multicolumn{2}{c}{November} & \multicolumn{2}{c}{December} & \multicolumn{2}{c}{$p$, 8 weeks}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+& Count & Dur. & Count & Dur. & Count & Dur.\\
 \midrule
-N$^2$DBN, seasonal & 1.65\,[1.56, 1.73] & 7.35\,[6.92, 7.77]\\
-Without graph or latents & 1.64\,[1.52, 1.76] & 7.40\,[6.93, 7.88]\\
-Hour-of-week median & \textbf{1.54}\,[1.41, 1.68] & \textbf{6.61}\,[6.13, 7.09]\\
-Hour-of-week mean & 1.67\,[1.65, 1.70] & 6.96\,[6.66, 7.26]\\
-Repeat previous week & 1.98\,[1.79, 2.17] & 8.98\,[8.49, 9.46]\\
-PatchTST & 2.36\,[2.00, 2.72] & 10.43\,[9.38, 11.49]\\
-DLinear & 2.92\,[2.41, 3.44] & 13.10\,[12.06, 14.14]\\
-\midrule
-\textit{December} & Count & Duration (min)\\
-\midrule
-N$^2$DBN, seasonal & 1.77\,[1.54, 2.00] & 7.08\,[6.45, 7.71]\\
-Without graph or latents & 1.77\,[1.54, 2.01] & 6.96\,[5.90, 8.02]\\
-Hour-of-week median & \textbf{1.46}\,[1.09, 1.84] & \textbf{6.66}\,[5.17, 8.15]\\
-Hour-of-week mean & 1.70\,[1.29, 2.11] & 7.18\,[5.69, 8.67]\\
-Repeat previous week & 1.73\,[1.32, 2.14] & 8.37\,[6.93, 9.82]\\
-PatchTST & 2.04\,[1.77, 2.32] & 9.33\,[8.12, 10.53]\\
-DLinear & 2.45\,[2.33, 2.57] & 11.16\,[9.72, 12.61]\\
+N$^2$DBN, seasonal & 1.65 & 7.35 & 1.77 & 7.08 & --- & ---\\
+Without graph or latents & 1.64 & 7.40 & 1.77 & 6.96 & 1.000 & 0.945\\
+Hour-of-week median & \textbf{1.54} & \textbf{6.61} & \textbf{1.46} & \textbf{6.66} & 0.063 & 0.047\\
+Hour-of-week mean & 1.67 & 6.96 & 1.70 & 7.18 & 1.000 & 0.500\\
+Repeat previous week & 1.98 & 8.98 & 1.73 & 8.37 & 0.328 & 0.047\\
+PatchTST & 2.36 & 10.43 & 2.04 & 9.33 & 0.047 & 0.047\\
+DLinear & 2.92 & 13.10 & 2.45 & 11.16 & 0.047 & 0.047\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -683,27 +675,24 @@ DLinear & 2.45\,[2.33, 2.57] & 11.16\,[9.72, 12.61]\\
 \begin{table}[t]
 \caption{Episode counts of the simulated LifeSnaps log against the observed one.}
 \label{tab:case-volume}
-\footnotesize
-\setlength{\tabcolsep}{2pt}
+\small
 \begin{threeparttable}
-\begin{tabular}{@{}lrrrrr@{}}
+\begin{tabular}{lrrrr}
 \toprule
- & & & & \multicolumn{2}{c}{Count ratio}\\
-\cmidrule(lr){5-6}
-Label & Obs. & Mean & Difference [95\% CI] & N$^2$DBN & Baseline \\
+Label & Observed & Drawn & N$^2$DBN & Baseline \\
 \midrule
-\texttt{gym} & $506$ & $498.6$ & $-7.4\,[-22.9,8.1]$ & $\mathbf{0.99}$ & $1.14$ \\
-\texttt{nap} & $214$ & $218.4$ & $4.4\,[-13.1,21.9]$ & $\mathbf{1.02}$ & $1.24$ \\
-\texttt{sleep} & $1841$ & $1919.2$ & $78.2\,[20.0,136.4]$ & $\mathbf{1.04}$ & $1.12$ \\
-\texttt{walk} & $1243$ & $1321.0$ & $78.0\,[-15.3,171.3]$ & $\mathbf{1.06}$ & $1.10$ \\
-\texttt{mindfulness} & $68$ & $132.2$ & $64.2\,[53.2,75.2]$ & $1.94$ & $1.18$ \\
-\texttt{survey\_response} & $10\,162$ & $5418.4$ & $-4743.6\,[-5625.4,-3861.8]$ & $0.53$ & $0.56$ \\
+\texttt{gym} & $506$ & $498.6$ & $\mathbf{0.99}$ & $1.14$ \\
+\texttt{nap} & $214$ & $218.4$ & $\mathbf{1.02}$ & $1.24$ \\
+\texttt{sleep} & $1841$ & $1919.2$ & $\mathbf{1.04}$ & $1.12$ \\
+\texttt{walk} & $1243$ & $1321.0$ & $\mathbf{1.06}$ & $1.10$ \\
+\texttt{mindfulness} & $68$ & $132.2$ & $1.94$ & $1.18$ \\
+\texttt{survey\_response} & $10\,162$ & $5418.4$ & $0.53$ & $0.56$ \\
 \midrule
-\multicolumn{4}{l}{Mean $|\log$ ratio$|$, top four} & $\mathbf{0.034}$ & $0.137$ \\
+\multicolumn{2}{l}{Mean $|\log$ ratio$|$, top four} & & $\mathbf{0.034}$ & $0.137$ \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}[flushleft]\footnotesize
-\item The difference is the mean simulated count minus the observed count. Intervals use five independent simulated logs and four degrees of freedom. Both ratios use the observed count as denominator.
+\item Observed counts are from the fidelity extract. Drawn counts are means over five simulated logs. The final columns give simulated-to-observed ratios. The observation audit used a separate extract.
 \item Summary, the mean absolute log ratio over \texttt{gym}, \texttt{nap}, \texttt{sleep} and \texttt{walk}.
 \end{tablenotes}
 \end{threeparttable}
@@ -736,7 +725,7 @@ We refit on $16$ complementary half-panels \citep{meinshausen_stability_2010}, a
 \subsection{Observed and Simulated Episode Distributions}
 \label{sec:case-study:fidelity}
 
-All five simulated logs matched the 51 participants and their observation schedules. Count and duration aggregation errors were zero at every resolution. For each label in Table~\ref{tab:case-volume}, let \(d_i\) be the simulated minus observed count in log \(i\). The 95\% interval \(\bar d\pm t_{0.975,4}s_d/\sqrt{5}\) uses the sample standard deviation \(s_d\) and assumes approximately normal replicate totals. It measures simulation uncertainty conditional on the fitted model and observed cohort. It includes zero for gym, nap and walk.
+All five simulated logs matched the 51 participants and their observation schedules. Count and duration aggregation errors were zero at every resolution. Table~\ref{tab:case-volume} compares the mean simulated episode counts over the five logs with the observed counts.
 
 Across all labels, simulated logs averaged \(9507.8\) episodes against \(14\,034\) observed (32.3\% fewer). Survey responses made up 72.4\% of observed episodes. In a separate audit of 51 participants over 2681 participant-days, \(10\,163\) survey records occupied 5229 participant-minutes, including 4011 with two to four records. One response per occupied minute retains 51.5\% of records, close to the 53.3\% reproduced in simulation. All recorded survey durations were nonpositive. Only three participant-minutes had multiple starts for other labels (one for gym and two for mindfulness). For gym, nap, sleep and walk, the mean absolute log count ratio was 0.034 versus 0.137 for the intercept baseline.
 
@@ -754,7 +743,7 @@ Bootstrap intervals for between-participant dispersion in weekly totals (coeffic
 \section{Conclusions}
 \label{sec:conclusions}
 
-Allocating counts and durations within parent intervals guarantees exact aggregation. Mean edge-recovery \(F_1\) exceeded that of eight published learners at both scales with known edges. Against independent latent DBNs, the gains were \(0.440\) at the middle scale and \(0.015\) at the coarsest scale. On QuitoBench, N$^2$DBN had lower MAE than repeating the last count, with non-overlapping 95\% intervals at both resolutions. On LifeSnaps, eight of 23 edges met the stability threshold. Simulated counts were within 7\% of observation for four labels. Several survey records often shared a participant and minute, whereas the fitted model counted one response in each such minute.
+Allocating counts and durations within parent intervals guarantees exact aggregation. Mean edge-recovery \(F_1\) exceeded that of eight published learners at both scales with known edges. Against independent latent DBNs, the gains were \(0.440\) at the middle scale and \(0.015\) at the coarsest scale. On QuitoBench, N$^2$DBN had significantly lower MAE than DLinear, PatchTST and the last-observation naive at both resolutions (paired Wilcoxon signed-rank tests, Holm-adjusted). On LifeSnaps, eight of 23 edges met the stability threshold. Simulated counts were within 7\% of observation for four labels. Several survey records often shared a participant and minute, whereas the fitted model counted one response in each such minute.
 
 Future work includes bounding forecast lag coefficients and updating coarse parameters from finer observations.
 
