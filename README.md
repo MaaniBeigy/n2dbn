@@ -31,7 +31,7 @@ The LifeSnaps audit compares raw annotation counts with occupied participant-lab
 | Agreement across resolutions | `cross-resolution-coherence` |
 | CalendarBench declared-rule recovery | `calendarbench-pooled-recovery`, `calendarbench-structure-baselines` |
 | QuitoBench ten-minute and hourly forecasting | `quito-ten-minute-forecast` |
-| QuitoBench per-resolution refits and per-level coherence gaps | `quito-reconciliation` |
+| QuitoBench per-resolution refits and per-level coherence gaps | `quito-reconciliation` (`quito-reconciliation-gpu` on GPU hosts) |
 | LifeSnaps coverage, recoding and multiplicity | `lifesnaps-preparation`, `lifesnaps-observation-audit` |
 | LifeSnaps graph, falsification and half-panel stability | `lifesnaps-graph-stability` |
 | LifeSnaps simulation, volume and changepoints | `lifesnaps-log-fidelity` |
