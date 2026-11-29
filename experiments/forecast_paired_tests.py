@@ -23,16 +23,6 @@ RESULTS = Path(__file__).resolve().parents[1] / "results" / "paper"
 QUITO_METHODS = ["Seasonal naive", "Naive", "N2DBN/recent-days", "DLinear/24h-b16", "PatchTST/24h-b16"]
 QUITO_REFERENCE = "N2DBN/recent-days"
 
-# Table 3 method name -> method name in the per-resolution reconciliation summary,
-# which carries the relative coherence gap (coh_rel) used for the Coh. column.
-QUITO_COHERENCE_SOURCE = {
-    "N2DBN/recent-days": "n2dbn",
-    "Naive": "naive",
-    "Seasonal naive": "snaive-day",
-    "DLinear/24h-b16": "dlinear",
-    "PatchTST/24h-b16": "patchtst",
-}
-
 
 def holm(pvalues):
     """Holm step-down adjusted p-values, returned in the input order."""
@@ -79,15 +69,14 @@ def quito():
             ])
             np.testing.assert_allclose(np.median(scores[method], axis=0), expected)
 
-    reconciled = json.loads(
-        (RESULTS / "quito-forecast-reconciliation" / "reconciled-traffic_min_cutoff.json").read_text()
-    )
-    coherence = {name: reconciled["summary"][source]["coh_rel"]
-                 for name, source in QUITO_COHERENCE_SOURCE.items()}
-    # Present once the quito-reconciliation refit has run (per-level relative gaps).
-    per_level = {name: {k: reconciled["summary"][source].get(k)
-                        for k in ("coh_k1_rel", "coh_k2_rel")}
-                 for name, source in QUITO_COHERENCE_SOURCE.items()}
+    # The Coh. column comes from the same experiment: quito_ten_minute_forecast
+    # records each method's per-resolution coherence gaps in forecast-scores.json.
+    if "coherence" not in report:
+        raise KeyError(
+            "forecast-scores.json has no coherence block; rerun "
+            "python -m experiments.quito_ten_minute_forecast first"
+        )
+    coherence = report["coherence"]
 
     rows = []
     for column, metric in enumerate(report["metrics"]):
@@ -100,9 +89,7 @@ def quito():
             values = scores[name][:, column]
             estimate = np.median(values)
             row = dict(period="July 28 cutoff", method=name, metric=metric, units=n,
-                       estimate=estimate, coh_rel=coherence[name],
-                       coh_k1_rel=per_level[name]["coh_k1_rel"],
-                       coh_k2_rel=per_level[name]["coh_k2_rel"])
+                       estimate=estimate, **coherence[name])
             if name != QUITO_REFERENCE:
                 row.update(difference_vs_n2dbn=estimate - np.median(scores[QUITO_REFERENCE][:, column]),
                            p_wilcoxon=pvalues[name][0], p_holm=pvalues[name][1])

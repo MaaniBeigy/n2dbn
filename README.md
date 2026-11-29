@@ -30,8 +30,7 @@ The LifeSnaps audit compares raw annotation counts with occupied participant-lab
 | CalendarBench log fidelity | `calendarbench-log-fidelity` |
 | Agreement across resolutions | `cross-resolution-coherence` |
 | CalendarBench declared-rule recovery | `calendarbench-pooled-recovery`, `calendarbench-structure-baselines` |
-| QuitoBench ten-minute and hourly forecasting | `quito-ten-minute-forecast` |
-| QuitoBench per-resolution refits and per-level coherence gaps | `quito-reconciliation` (`quito-reconciliation-gpu` on GPU hosts) |
+| QuitoBench ten-minute and hourly forecasting | `quito-ten-minute-forecast`, `quito-paired-tests` |
 | LifeSnaps coverage, recoding and multiplicity | `lifesnaps-preparation`, `lifesnaps-observation-audit` |
 | LifeSnaps graph, falsification and half-panel stability | `lifesnaps-graph-stability` |
 | LifeSnaps simulation, volume and changepoints | `lifesnaps-log-fidelity` |
@@ -40,7 +39,7 @@ Run a service with `docker compose run --rm SERVICE`. Set `JOBS` to choose the n
 
 For the selected N²DBN fit, the eligible delays were 1, 6 and 144 ten-minute intervals, 1 and 24 hours, and 1 day, with one parent allowed per target. Both deep models used 144 input intervals, a batch size of 16 and 25 epochs. The selected time-of-day mean averaged historical counts at each of the 144 clock times separately, halving the weight every two days.
 
-Run `python experiments/forecast_paired_tests.py` from the repository root to reproduce the paired tests in Table 3 from the archived predictions. The benchmark's `forecast-paired-tests.csv` gives the point estimates, the paired differences (baseline error minus N²DBN error; a positive difference favors N²DBN), and exact two-sided Wilcoxon signed-rank p-values against N²DBN, Holm-adjusted within each error metric across the tabled baselines. The Coherence column of Table 3 is the `coh_rel` summary in [reconciled-traffic_min_cutoff.json](results/paper/quito-forecast-reconciliation/reconciled-traffic_min_cutoff.json), produced by `experiments/quito_seasonal_structure_forecast.py`, which fits each method once per resolution. To refit every method once per resolution at both splits and record the per-level relative gaps (`coh_k1_rel` ten-minute-to-hourly, `coh_k2_rel` hourly-to-daily), run `docker compose run --rm quito-reconciliation` (set `DEVICE=cuda` on a host whose image has CUDA torch); it rewrites `results/paper/quito-forecast-reconciliation/reconciled-traffic_min_*.json` in place.
+Run `docker compose run --rm quito-paired-tests` (or `python experiments/forecast_paired_tests.py` from the repository root) to reproduce the paired tests in Table 3 from the archived predictions. The benchmark's `forecast-paired-tests.csv` gives the point estimates, the paired differences (baseline error minus N²DBN error; a positive difference favors N²DBN), and exact two-sided Wilcoxon signed-rank p-values against N²DBN, Holm-adjusted within each error metric across the tabled baselines. The Coherence column of Table 3 comes from the same experiment: `quito-ten-minute-forecast` fits each method once per resolution (the deep models at every scale) and records the median relative coherence gaps (`coh_rel`, plus per-level `coh_k1_rel` ten-minute-to-hourly and `coh_k2_rel` hourly-to-daily) in the `coherence` block of [forecast-scores.json](results/paper/quito-ten-minute-forecast/forecast-scores.json), and `forecast-paired-tests.csv` carries them beside each estimate.
 
 ## Data
 

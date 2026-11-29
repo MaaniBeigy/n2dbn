@@ -122,61 +122,16 @@ services:
       --algorithms hc-bic,exhaustive,hc-aic,granger,hc-bdeu,hc-k2,dynotears,tree
       --budget-seconds ${BUDGET_SECONDS:-86400} --output-dir results/paper/calendarbench-structure-baselines
 
+  # Table 3 MAE/MSE/p-values: 40 series, validation-selected configs.
   quito-ten-minute-forecast:
     <<: *data
     command: >-
       python -m experiments.quito_ten_minute_forecast
       --workers ${JOBS:-4} --output-dir results/paper/quito-ten-minute-forecast
 
-  # Refit every method once per resolution at the cutoff and extended splits and
-  # rewrite the reconciliation JSON with per-level relative coherence gaps
-  # (coh_k1_rel, coh_k2_rel).  Set DEVICE=cuda on a host whose image has CUDA torch.
-  quito-reconciliation:
+  quito-paired-tests:
     <<: *data
-    command: >-
-      sh -c "python -m experiments.exp19_quito_forecast --panel min --split cutoff
-      --compare-reconciliation --device ${DEVICE:-cpu}
-      --output-dir results/paper/quito-forecast-reconciliation &&
-      python -m experiments.exp19_quito_forecast --panel min --split extended
-      --compare-reconciliation --device ${DEVICE:-cpu}
-      --output-dir results/paper/quito-forecast-reconciliation"
-
-  # Same refit on a GPU host: builds docker/Dockerfile.gpu (CUDA 12.8 runtime,
-  # so the host driver must be 12.8+) and runs the deep models with --device cuda.
-  quito-reconciliation-gpu:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile.gpu
-      args:
-        GIT_REV: ${GIT_REV:-unknown}
-    image: n2dbn:gpu
-    working_dir: /workspace
-    environment:
-      PYTHONPATH: /workspace
-      PYTHONHASHSEED: "0"
-      OMP_NUM_THREADS: "1"
-      OPENBLAS_NUM_THREADS: "1"
-      MKL_NUM_THREADS: "1"
-      NUMEXPR_NUM_THREADS: "1"
-      MPLBACKEND: Agg
-    volumes:
-      - ./results/paper:/workspace/results/paper
-      - ./data:/workspace/data:ro
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
-    shm_size: "2gb"
-    command: >-
-      sh -c "python -m experiments.exp19_quito_forecast --panel min --split cutoff
-      --compare-reconciliation --device cuda
-      --output-dir results/paper/quito-forecast-reconciliation &&
-      python -m experiments.exp19_quito_forecast --panel min --split extended
-      --compare-reconciliation --device cuda
-      --output-dir results/paper/quito-forecast-reconciliation"
+    command: python -m experiments.forecast_paired_tests
 
   lifesnaps-observation-audit:
     <<: *data

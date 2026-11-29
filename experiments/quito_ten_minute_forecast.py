@@ -23,7 +23,11 @@ from src.data.quito import (
     read_panel,
     split_at_cutoff,
 )
-from src.evaluation.forecast_metrics import train_scaler
+from src.evaluation.forecast_metrics import (
+    relative_coherence,
+    relative_coherence_per_level,
+    train_scaler,
+)
 from src.learning.evidence import evidence_chain
 from src.learning.structural_em import TopDownSEM
 from src.model.forecast import forecast_ladder
@@ -153,7 +157,7 @@ def nested(history, weekdays, config, seed):
     )
     np.testing.assert_allclose(collapse(preds[0], SLOTS_PER_HOUR), preds[1], rtol=1e-12)
     np.testing.assert_allclose(collapse(preds[1], 24), preds[2], rtol=1e-12)
-    return preds[0]
+    return preds
 
 
 def deep(history, name, config, seed):
@@ -182,25 +186,84 @@ def deep(history, name, config, seed):
     return predict(model, z[-context:][None])[0] * sd + mu
 
 
+def deep_levels(history, name, config, seed):
+    """
+    The deep model's forecast at every resolution, finest first.
+
+    The finest level comes from `deep`; each coarser level is a native fit of
+    the same model on the block-summed history with the same wall-clock
+    context, so the gap between levels measures the method's own incoherence.
+
+    Args:
+        history: `(T, L)` counts before the origin.
+        name: `DLinear` or `PatchTST`.
+        config: one key of `DEEP_CONFIGS`.
+        seed: fixes every fit.
+
+    Returns:
+        One `(H_k, L)` forecast per scale, finest first.
+    """
+    import torch
+
+    from src.evaluation.deep_baselines import (
+        DLinear,
+        PatchTST,
+        predict,
+        train_model,
+        windows,
+    )
+
+    context_hours, batch = DEEP_CONFIGS[config]
+    levels = [deep(history, name, config, seed)]
+    for unit in (SLOTS_PER_HOUR, SLOTS_PER_DAY):
+        context = max(1, context_hours // (unit // SLOTS_PER_HOUR))
+        steps = HORIZON // unit
+        h = collapse(history, unit)
+        mu, sd = train_scaler(h)
+        z = ((h - mu) / sd).astype("float32")
+        inputs, targets = windows(z, context, steps, stride=max(1, steps // 6))
+        torch.manual_seed(seed)
+        model = (
+            DLinear(context, steps)
+            if name == "DLinear"
+            else PatchTST(context, steps)
+        )
+        model = train_model(model, inputs, targets, epochs=25, batch=batch, seed=seed)
+        levels.append(predict(model, z[-context:][None])[0] * sd + mu)
+    return levels
+
+
 def evaluate(job):
     item, seed, history, actual, weekdays, options, save = job
     _, sd = train_scaler(history)
     _, hourly_sd = train_scaler(collapse(history, SLOTS_PER_HOUR))
+    hierarchy = ScaleHierarchy.from_uniform_branching(HORIZON, [SLOTS_PER_HOUR, 24])
+
+    def levels_of(fine):
+        hourly = collapse(fine, SLOTS_PER_HOUR)
+        return [fine, hourly, collapse(hourly, 24)]
+
     models = {
         "Seasonal naive": np.tile(history[-SLOTS_PER_DAY:], (2, 1)),
         "Naive": np.repeat(history[-1:], HORIZON, axis=0),
     }
+    levels = {name: levels_of(arr) for name, arr in models.items()}
     for name, choices in options.items():
         for choice in choices:
             if name == "N2DBN":
-                forecast = nested(history, weekdays, choice, seed)
+                lv = nested(history, weekdays, choice, seed)
             elif name == "Time-of-day mean":
-                forecast = profiles(history, weekdays, "all", choice)[-2:].reshape(
-                    actual.shape
+                lv = levels_of(
+                    profiles(history, weekdays, "all", choice)[-2:].reshape(
+                        actual.shape
+                    )
                 )
+            elif save:
+                lv = deep_levels(history, name, choice, seed)
             else:
-                forecast = deep(history, name, choice, seed)
-            models[f"{name}/{choice}"] = forecast
+                lv = [deep(history, name, choice, seed)]
+            models[f"{name}/{choice}"] = lv[0]
+            levels[f"{name}/{choice}"] = lv
     metrics = {}
     for name, arr in models.items():
         if arr.shape != actual.shape or not np.isfinite(arr).all():
@@ -212,10 +275,23 @@ def evaluate(job):
             for e in (error, hourly_error)
             for metric in ("mae", "mse")
         ]
-    return metrics, (
-        dict(**models, observed=actual, train_sd=sd, hourly_train_sd=hourly_sd)
+    coherence = (
+        {
+            name: {
+                "coh_rel": relative_coherence(lv, hierarchy),
+                **relative_coherence_per_level(lv, hierarchy),
+            }
+            for name, lv in levels.items()
+        }
         if save
         else {}
+    )
+    return (
+        metrics,
+        dict(**models, observed=actual, train_sd=sd, hourly_train_sd=hourly_sd)
+        if save
+        else {},
+        coherence,
     )
 
 
@@ -293,6 +369,14 @@ def run(args):
     aggregate = {
         key: np.median([v[key] for v in scores], axis=0).tolist() for key in scores[0]
     }
+    coherence = [r[2] for r in results]
+    coherence_median = {
+        key: {
+            m: float(np.median([c[key][m] for c in coherence]))
+            for m in ("coh_rel", "coh_k1_rel", "coh_k2_rel")
+        }
+        for key in coherence[0]
+    }
     np.savez_compressed(
         out / "ten-minute-forecasts.npz",
         item_ids=items,
@@ -308,8 +392,10 @@ def run(args):
                     "hourly_mse",
                 ],
                 median=aggregate,
+                coherence=coherence_median,
                 item_ids=items,
                 per_series=scores,
+                coherence_per_series=coherence,
             ),
             indent=2,
             allow_nan=False,
