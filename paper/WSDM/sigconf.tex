@@ -209,7 +209,7 @@ Web, mobile, and wearable systems log human activity as timestamped events with 
 
 \section{Introduction}
 \label{sec:introduction}
-A behavioral event log records the start times and durations of labeled activities, such as mobile application use, website visits and physical activity recorded by wearable sensors. Minute-level records distinguish individual onsets. Hourly counts and durations summarize how often each activity occurred and how long it lasted. Daily and weekly totals can reveal trends and seasonal variation. Across these resolutions, the counts and durations in each coarse interval must equal the sums over its finer intervals.
+A behavioral event log records the start times and durations of labeled activity episodes, such as user interactions with mobile applications, website visits, or periods of physical activity captured by wearable sensors. The structure that emerges from such a log depends on the temporal lens through which we examine it. At the scale of minutes, we observe individual episode onsets. At the scale of hours, the same data are more naturally characterized by episode counts and the total time spent in each activity. At the scale of days or weeks, the log reveals broader behavioral patterns, such as non-stationary behavior including trends and seasonal effects, while abstracting away most fine-grained temporal detail. Therefore, by examining the same event log from different temporal perspectives, we can observe distinct patterns at different timescales. Each coarser temporal view must be an aggregation of a finer one, resulting in a nested hierarchy of mutually consistent temporal scales.
 
 \begin{figure}[h]
   \centering
