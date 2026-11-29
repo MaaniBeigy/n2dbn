@@ -619,24 +619,24 @@ Each fit used one series. Validation on July 22--23, 24--25 and 26--27 selected 
 \toprule
 \textit{Ten-minute counts} & MAE & $p$ & MSE & $p$ & Coh.\\
 \midrule
-N$^2$DBN & \textbf{0.450} & --- & 0.802 & --- & $\mathbf{7.6{\times}10^{-17}}$\\
-DLinear & 0.491 & $<0.001$ & \textbf{0.791} & 0.253 & 0.0413\\
-PatchTST & 0.507 & $<0.001$ & 0.931 & 0.037 & 0.0466\\
+N$^2$DBN & \textbf{0.450} & --- & 0.802 & --- & $\mathbf{7.3{\times}10^{-17}}$\\
+DLinear & 0.491 & $<0.001$ & \textbf{0.791} & 0.253 & 0.181\\
+PatchTST & 0.507 & $<0.001$ & 0.931 & 0.037 & 0.0902\\
 Naive (last observation) & 0.833 & $<0.0001$ & 1.904 & $<0.0001$ & $0$\\
 Seasonal naive, daily & 0.456 & 0.242 & 1.257 & 0.029 & $0$\\
 \midrule
 \textit{Hourly totals} & MAE & $p$ & MSE & $p$ & Coh.\\
 \midrule
-N$^2$DBN & \textbf{0.549} & --- & 0.812 & --- & $\mathbf{7.6{\times}10^{-17}}$\\
-DLinear & 0.583 & $<0.001$ & \textbf{0.753} & 0.170 & 0.0413\\
-PatchTST & 0.624 & $<0.001$ & 0.909 & 0.035 & 0.0466\\
+N$^2$DBN & \textbf{0.549} & --- & 0.812 & --- & $\mathbf{1.4{\times}10^{-16}}$\\
+DLinear & 0.583 & $<0.001$ & \textbf{0.753} & 0.170 & 0.0913\\
+PatchTST & 0.623 & 0.001 & 0.905 & 0.036 & 0.0359\\
 Naive (last observation) & 1.150 & $<0.0001$ & 2.672 & $<0.0001$ & $0$\\
 Seasonal naive, daily & 0.565 & 0.444 & 1.359 & 0.113 & $0$\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-In Table~\ref{tab:exp-forecast} we summed six predictions per hour, divided errors by each variable's training standard deviation (floor \(10^{-8}\)), and averaged absolute or squared errors across times and variables within series. The scored hourly errors are such sums, hence coherent by construction; the Coh. column comes from the same run and reports the median relative gap between each method's own hourly forecast and the sum of its own ten-minute forecasts across the 40 series (the deep models are fitted once per resolution), which N$^2$DBN's nested allocation makes zero up to machine precision. Because every method is scored on the same 40 series, we tested each baseline against N$^2$DBN with exact two-sided Wilcoxon signed-rank tests on the paired per-series errors, Holm-adjusted within each metric across the four baselines. N$^2$DBN's MAE was significantly lower than DLinear's, PatchTST's and the last-observation naive's at both resolutions (Holm-adjusted \(p<0.001\)), and its MSE was significantly lower than the naive's and PatchTST's at both resolutions and than the daily seasonal naive's at ten-minute resolution. The MAE difference against the daily seasonal naive and the MSE differences against DLinear were not significant. All methods had large standardized errors on series 4308, where an hourly count fell to 1152 from a training range of 2304 to 2305. For this series, hourly MAE reached 91.25 for N$^2$DBN, compared with its median of 0.549 across the 40 series.
+In Table~\ref{tab:exp-forecast} we summed six predictions per hour, divided errors by each variable's training standard deviation (floor \(10^{-8}\)), and averaged absolute or squared errors across times and variables within series. The scored hourly errors are such sums, hence coherent by construction; the Coh. column comes from the same run and reports, for each panel, the median relative gap across the 40 series between that panel's forecasts summed one scale up and the method's own forecast at that scale (the deep models are fitted once per resolution), which N$^2$DBN's nested allocation makes zero up to machine precision. Because every method is scored on the same 40 series, we tested each baseline against N$^2$DBN with exact two-sided Wilcoxon signed-rank tests on the paired per-series errors, Holm-adjusted within each metric across the four baselines. N$^2$DBN's MAE was significantly lower than DLinear's, PatchTST's and the last-observation naive's at both resolutions (Holm-adjusted \(p<0.001\)), and its MSE was significantly lower than the naive's and PatchTST's at both resolutions and than the daily seasonal naive's at ten-minute resolution. The MAE difference against the daily seasonal naive and the MSE differences against DLinear were not significant. All methods had large standardized errors on series 4308, where an hourly count fell to 1152 from a training range of 2304 to 2305. For this series, hourly MAE reached 91.25 for N$^2$DBN, compared with its median of 0.549 across the 40 series.
 
 \section{Case Study}
 \label{sec:case-study}
