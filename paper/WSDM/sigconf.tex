@@ -272,12 +272,7 @@ so the slot width allows at most one start per label, an epoch without a start h
   &=\sum_{t\in\operatorname{ch}_k(c)}Y_t^{(k,\ell)}.
   \label{eq:aggregation_constraints}
 \end{align}
-Having \(\mathcal{A}\) as the deterministic aggregation operator and \(Z^{(k)}=(X^{(k)},Y^{(k)})\) the whole fine-scale array, the known fold will be \((\mathcal{A}_kZ^{(k)})_c=\sum_{t\in\operatorname{ch}_k(c)}Z_t^{(k)}\). Its admissible fiber is
-\begin{equation*}
-  \mathcal F_k(v)=\{u:\mathcal A_ku=v\text{ and }u
-  \text{ satisfies Equation~\eqref{eq:atomic_support}}\}.
-\end{equation*}
-Thus, \(Z^{(k+1)}=\mathcal{A}_kZ^{(k)}\), and \(\mathcal F_k(v)\) contains exactly the admissible fine allocations of \(v\).
+Having \(\mathcal{A}\) as the deterministic aggregation operator and \(Z^{(k)}=(X^{(k)},Y^{(k)})\) the whole fine-scale array, the known fold will be \((\mathcal{A}_kZ^{(k)})_c=\sum_{t\in\operatorname{ch}_k(c)}Z_t^{(k)}\). Its admissible fiber is \(\mathcal F_k(v)=\{u:\mathcal A_ku=v\text{ and }u \text{ satisfies Equation~\eqref{eq:atomic_support}}\}\). Thus, \(Z^{(k+1)}=\mathcal{A}_kZ^{(k)}\), and \(\mathcal F_k(v)\) contains exactly the admissible fine allocations of \(v\).
 
 Given \(Z^{(1:K)}\), \(\mathcal K^{(1:K)}\), and the fixed hierarchy, the problem is to estimate a resolution-specific temporal graph \(\mathcal G=\{\mathcal G^{(k)}\}_{k=1}^{K}\) and conditional parameters \(\Theta=\{\Theta^{(k)}\}_{k=1}^{K}\). The model must explain starts and durations jointly, distinguish lagged dependence from persistent change and same-epoch co-movement, and assign probability only to arrays that satisfy the aggregation identities. Let \(\mathfrak G_{\mathrm{adm}}\) be the set of positive-lag graphs defined by the eligible delays and in-degree bounds, and let \(\mathcal E^{(k)}\) be the learned edges at scale \(k\). The estimation problem is
 \begin{align}
