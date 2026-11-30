@@ -340,7 +340,7 @@ Each scale and epoch has \(U_t^{(k)}=(S_t^{(k)},H_t^{(k)})\), where \(S_t^{(k)}\
   \end{aligned}
   \label{eq:predictor_scores}
 \end{equation}
-Here \(c=\pi_k(t)\), and the count, duration and coefficient indices for the target label are suppressed. Each \(f\) sums an intercept, a regime-specific offset, linear terms in \(H_t^{(k)}\) and \(\mathcal K_t^{(k)}\), and the selected lag terms in Equation~\eqref{eq:lagged_parent_terms} for counts or durations, respectively. At \(k=K\) omit both parent totals. Within a child block they are constant and cancel from its softmax. The duration score reads the current count after count allocation.
+Here \(c=\pi_k(t)\), and the count, duration and coefficient indices for the target label are suppressed. In the count score \(\eta\), \(\beta_P\) multiplies the parent count \(\log(1+X_c)\) and \(\beta_D\) the parent duration \(\log(1+Y_c)\). In the duration score \(\zeta\), \(\alpha_X\) multiplies the epoch's own count \(\log(1+X_t)\) and \(\alpha_P\) the parent duration \(\log(1+Y_c)\). Each \(f\) sums an intercept, a regime-specific offset, linear terms in \(H_t^{(k)}\) and \(\mathcal K_t^{(k)}\), and the selected lag terms in Equation~\eqref{eq:lagged_parent_terms} for counts or durations, respectively. At \(k=K\) omit both parent totals. The parent totals are identical for all children of a block, so they add the same number to each child's score. A softmax is invariant to a common shift of all logits, so these terms cancel out of the allocation and only fix the block's total. The duration score uses the current count after count allocation.
 
 N\(^{2}\)DBN generates the coarsest array and then unfolds it down the hierarchy,
 \begin{align}
