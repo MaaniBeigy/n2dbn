@@ -552,7 +552,7 @@ Across 22 scenarios with three replicates each, we multiplied the predicted pare
 
 We specified six ground-truth temporal rules based on CalendarBench. Three are expressible at the day scale for every method. A fourth rule links gym activity seven days apart, one epoch at the week scale and outside the lag bound for the daily learners. We ran eight published structure learners on the same 30 records and fitted N$^2$DBN with cohorts of one to 30 participants. Spurious, i.e., false-positive, edges were counted as edges into the 42 of 60 labels that have no temporal dependence by design (Table~\ref{tab:exp-external}). Full-graph precision is unavailable because the generator imposes additional temporal constraints beyond the declared six temporal relations.
 
-\begin{table}[t]
+\begin{table}[b]
 \caption{Recovery of ground-truth temporal relations for 30 simulated CalendarBench participants.}
 \label{tab:exp-external}
 \small
@@ -585,12 +585,12 @@ Among the three daily edges, only the dependence of walking on the previous day'
 \section{Forecasting Benchmark}
 \label{sec:exp:forecast}
 
-\paragraph{QuitoBench traffic.} Each method used July 10--27, 2023 (18 days) to forecast the next 48 hours at the published cutoff \citep{xue_quitobench_2026}. We selected the first 40 of 773 series by identifier with positive counts for each of \texttt{ind\_2} through \texttt{ind\_5} in the first 12 days. We zeroed values at or below \(10^{-4}\) and rounded the rest. Counts were uncapped and duration inputs zero because QuitoBench records no durations.
+\paragraph{QuitoBench application traffic.} All methods used July 10--27, 2023 (18 days) to forecast the next 48 hours at the published cutoff \citep{xue_quitobench_2026}. We selected the first 40 of 773 series by identifier with positive counts for each of \texttt{ind\_2} through \texttt{ind\_5} in the first 12 days. We zeroed values at or below \(10^{-4}\) and rounded the rest. Counts were uncapped and duration inputs zero because QuitoBench records no durations.
 
-Each fit used one series. Validation on July 22--23, 24--25 and 26--27 selected configurations by average median MAE across both resolutions. DLinear and PatchTST used 24 input hours to predict 288 ten-minute counts. N$^2$DBN used ten-minute, hourly and daily counts, two regimes and one factor per scale, and at most one lagged parent per target. Its initial daily profile averaged counts at each clock time with a two-day half-life. Naive repeated the final count. Seasonal naive repeated the final day's 144 counts twice.
+Each fit used one series. Validation on July 22--23, 24--25 and 26--27 selected each method's configuration by average median MAE across both resolutions. Trained on sliding windows over the full 18-day history, both DLinear and PatchTST selected a 24-hour context window (over 72- and 168-hour windows) to predict the 288 ten-minute counts. N$^2$DBN used ten-minute, hourly and daily counts, two regimes and one factor per scale, and at most one lagged parent per target. Its initial daily profile averaged counts at each clock time with a two-day half-life. Naive repeated the final count. Seasonal naive repeated the final day's 144 counts twice.
 
-\begin{table}[t]
-\caption{QuitoBench median errors across 40 series at the July 28 cutoff. $p$ values are exact two-sided Wilcoxon signed-rank tests of each baseline against N$^2$DBN on the paired per-series errors, Holm-adjusted within each metric across the four baselines; values below \(0.001\) are shown as \(<0.001\) and below \(0.0001\) as \(<0.0001\). Coh. is the median relative coherence gap.}
+\begin{table}[b]
+\caption{QuitoBench median errors across 40 series at the July 28 cutoff. $p$ values are exact two-sided Wilcoxon signed-rank tests of each baseline against N$^2$DBN on the paired per-series errors, Holm-adjusted within each metric across the four baselines. Coh. is the median relative coherence gap.}
 \label{tab:exp-forecast}
 \centering
 \footnotesize
@@ -599,24 +599,24 @@ Each fit used one series. Validation on July 22--23, 24--25 and 26--27 selected 
 \toprule
 \textit{Ten-minute counts} & MAE & $p$ & MSE & $p$ & Coh.\\
 \midrule
-N$^2$DBN & \textbf{0.450} & --- & 0.802 & --- & $\mathbf{7.3{\times}10^{-17}}$\\
-DLinear & 0.491 & $<0.001$ & \textbf{0.791} & 0.253 & 0.181\\
-PatchTST & 0.507 & $<0.001$ & 0.931 & 0.037 & 0.0902\\
-Naive (last observation) & 0.833 & $<0.0001$ & 1.904 & $<0.0001$ & $0$\\
-Seasonal naive, daily & 0.456 & 0.242 & 1.257 & 0.029 & $0$\\
+N$^2$DBN & 0.450 & --- & 0.802 & --- & $7.3{\times}10^{-17}$\\
+DLinear & 0.491 & \boldmath{$<0.001$} & 0.791 & 0.253 & 0.181\\
+PatchTST & 0.507 & \boldmath{$<0.001$} & 0.931 & \textbf{0.037} & 0.0902\\
+Naive (last observation) & 0.833 & \boldmath{$<0.001$} & 1.904 & \boldmath{$<0.001$} & $0$\\
+Seasonal naive, daily & 0.456 & 0.242 & 1.257 & \textbf{0.029} & $0$\\
 \midrule
 \textit{Hourly totals} & MAE & $p$ & MSE & $p$ & Coh.\\
 \midrule
-N$^2$DBN & \textbf{0.549} & --- & 0.812 & --- & $\mathbf{1.4{\times}10^{-16}}$\\
-DLinear & 0.583 & $<0.001$ & \textbf{0.753} & 0.170 & 0.0913\\
-PatchTST & 0.623 & 0.001 & 0.905 & 0.036 & 0.0359\\
-Naive (last observation) & 1.150 & $<0.0001$ & 2.672 & $<0.0001$ & $0$\\
+N$^2$DBN & 0.549 & --- & 0.812 & --- & $1.4{\times}10^{-16}$\\
+DLinear & 0.583 & \boldmath{$<0.001$} & 0.753 & 0.170 & 0.0913\\
+PatchTST & 0.623 & \textbf{0.001} & 0.905 & \textbf{0.036} & 0.0359\\
+Naive (last observation) & 1.150 & \boldmath{$<0.001$} & 2.672 & \boldmath{$<0.001$} & $0$\\
 Seasonal naive, daily & 0.565 & 0.444 & 1.359 & 0.113 & $0$\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-In Table~\ref{tab:exp-forecast} we summed six predictions per hour, divided errors by each variable's training standard deviation (floor \(10^{-8}\)), and averaged absolute or squared errors across times and variables within series. The scored hourly errors are such sums, hence coherent by construction; the Coh. column comes from the same run and reports, for each panel, the median relative gap across the 40 series between that panel's forecasts summed one scale up and the method's own forecast at that scale (the deep models are fitted once per resolution), which N$^2$DBN's nested allocation makes zero up to machine precision. Because every method is scored on the same 40 series, we tested each baseline against N$^2$DBN with exact two-sided Wilcoxon signed-rank tests on the paired per-series errors, Holm-adjusted within each metric across the four baselines. N$^2$DBN's MAE was significantly lower than DLinear's, PatchTST's and the last-observation naive's at both resolutions (Holm-adjusted \(p<0.001\)), and its MSE was significantly lower than the naive's and PatchTST's at both resolutions and than the daily seasonal naive's at ten-minute resolution. The MAE difference against the daily seasonal naive and the MSE differences against DLinear were not significant. All methods had large standardized errors on series 4308, where an hourly count fell to 1152 from a training range of 2304 to 2305. For this series, hourly MAE reached 91.25 for N$^2$DBN, compared with its median of 0.549 across the 40 series.
+In Table~\ref{tab:exp-forecast} we summed six predictions per hour, divided errors by each variable's training standard deviation (floor \(10^{-8}\)), and averaged absolute or squared errors across times and variables within series. The scored hourly errors are such sums, hence coherent by construction; the Coh. column comes from the same run and reports, for each panel, the median relative gap across the 40 series between that panel's forecasts summed one scale up and the method's own forecast at that scale (the deep models are fitted once per resolution), which N$^2$DBN's nested allocation makes zero up to machine precision. Because every method is scored on the same 40 series, we tested each baseline against N$^2$DBN with exact two-sided Wilcoxon signed-rank tests on the paired per-series errors, Holm-adjusted within each metric across the four baselines. N$^2$DBN's MAE was significantly lower than DLinear's, PatchTST's and the last-observation naive's at both resolutions (Holm-adjusted \(p<0.001\)), and its MSE was significantly lower than the naive's and PatchTST's at both resolutions and than the daily seasonal naive's at ten-minute resolution. The MAE difference against the daily seasonal naive and the MSE differences against DLinear were not significant. We reported medians because an abrupt drop on near-constant series 4308 let to extreme standardized hourly MAE for all methods (89.0--91.3).
 
 \section{Case Study}
 \label{sec:case-study}
@@ -652,11 +652,11 @@ LifeSnaps is a four-month wearable and self-report study \citep{yfantidou_lifesn
 \subsection{Data and Preparation}
 \label{sec:case-study:data}
 
-Of 71 published participants, 60 appear in the derived log and 51 meet the criteria of at least 56 observed days and 90\% day coverage. Each record spans eight weeks from the participant's first Monday (80,640 minute slots). Mean day coverage was \(0.985\) before masking. A day counted as observed if it contained any event. We excluded weeks with an unobserved day and simulated on the same schedule. On retained days, a zero denotes a minute without a recorded event for that label, which can include unrecorded episodes.
+Of 71 published participants, 60 had clean data in our derived event log and 51 meet the criteria of at least 56 observed days and 90\% day coverage. Each record covered eight weeks from the participant's first Monday (80,640 minute slots). Mean day coverage was \(0.985\) before masking. A day counted as observed if it contained any event. We excluded weeks with an unobserved day and simulated on the same schedule. On retained days, a zero denotes a minute without a recorded event for that label, which can include unrecorded episodes.
 
-The six targets are gym, mindfulness, nap, sleep, survey response and walk. Calendar encodings and scheduled notifications are exogenous. We relabel notification reads, mood surveys and step-goal surveys as \texttt{survey\_response} and keep each annotation. On \(97.1\%\) of participant-days with survey activity, the read count equals the sum of the other two counts. Positive durations were rounded to minutes with a one-minute floor. A nonpositive survey duration received a deterministic one- or two-second mark, which becomes one slot. That slot records the presence of a response and gives no measurement of time spent answering.
+The six targets were gym, mindfulness, nap, sleep, survey response and walk. Calendar encodings and scheduled notifications were exogenous. We relabeled notification reads, mood surveys and step-goal surveys as \texttt{survey\_response}. On \(97.1\%\) of participant-days with survey activity, the read count equalled the sum of the other two counts. Positive durations were rounded to minutes with a one-minute floor. A nonpositive survey duration received a deterministic one- or two-second mark, which becomes one slot. That slot records the presence of a response and gives no measurement of time spent answering.
 
-Minute totals sum all starts and durations of a label. The pooled fit uses a Bernoulli response \(\mathbf 1\{X_t>0\}\) in observed at-risk minutes, a shifted NB mark for summed duration and hourly, daily and weekly predictors. It permits one simulated start per label and minute, followed by deterministic aggregation. The recovery experiment in Section~\ref{sec:exp:recovery} uses the top-down allocation model.
+Minute totals sum all starts and durations of a label. The pooled fit used a Bernoulli response \(\mathbf 1\{X_t>0\}\) in observed at-risk minutes, a shifted NB mark for summed duration and hourly, daily and weekly predictors. It allows one simulated start per label and minute, followed by deterministic aggregation. The recovery experiment in Section~\ref{sec:exp:recovery} used the top-down allocation model.
 
 \subsection{Temporal Dependencies in LifeSnaps}
 \label{sec:case-study:structure}
