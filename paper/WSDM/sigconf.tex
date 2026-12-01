@@ -64,14 +64,16 @@
 
 %% Draft metadata. For publication, replace this block with the exact
 %% LaTeX commands from the ACM rights confirmation for this Findings paper.
-\setcopyright{none}
+% \setcopyright{none}
+\copyrightyear{2027}
 \acmYear{2027}
-\acmConference[WSDM '27]{The 20th ACM International Conference on Web
-  Search and Data Mining}{February 15--19, 2027}{Hong Kong}
-\acmBooktitle{Findings of the 20th ACM International Conference on Web
-  Search and Data Mining (WSDM '27), February 15--19, 2027, Hong Kong}
-\acmDOI{XXXXXXX.XXXXXXX} % Draft placeholder. Insert this article's DOI from ACM eRights.
-\acmISBN{}
+\setcopyright{cc}
+\setcctype{by}
+\acmConference[WSDM '27]{Proceedings of the Twentieth ACM International Conference on Web Search and Data Mining}{February 15--19, 2027}{Hong Kong, Hong Kong}
+\acmBooktitle{Proceedings of the Twentieth ACM International Conference on Web Search and Data Mining (WSDM '27), February 15--19, 2027, Hong Kong, Hong Kong}
+\acmDOI{10.1145/3862322.3863893}
+\acmISBN{979-8-4007-3117-4/2027/02}
+
 
 
 %%
@@ -144,7 +146,7 @@
 %% The abstract is a short summary of the work to be presented in the
 %% article.
 \begin{abstract}
-Web, mobile, and wearable systems log human activity as timestamped events with durations. Dynamic Bayesian network (DBN) structure learning identifies such dependencies, and standard formulations fix one granularity and assume stationarity. Human activity logs violate both, since dependence changes over time and behaviors span minutes to weeks, and fitting one granularity at a time gives disagreeing answers. We present the nested non-stationary dynamic Bayesian network (N$^2$DBN) which models event starts and durations jointly under a zero-inflated negative binomial emission at the coarsest resolution and constrained Dirichlet-multinomial allocation below it, so coarser counts are deterministic sums needing no reconciliation. A regime chain and a latent factor model the non-stationarity, and variational Structural Expectation-Maximization with resolution-aware search learns the graph top-down across timescales. In simulated experiments with ground truth, it recovered more structure than eight published learners, among them hill climbing, greedy equivalence search, Granger, and Peter-Clark. It alone reached a structural error below the empty graph and on CalendarBench, whose generator declares known temporal patterns, it matched the strongest baselines on recovered rules with far fewer spurious edges. On LifeSnaps, the simulations preserved normalized trends and coarse-scale drift in the tested comparisons and reproduced weekly changepoints (F1=0.961). Although the mean counts for gym, nap, sleep and walk slightly differed from the observed totals (1.5--6.3\%), survey responses were reproduced at 53\% because several records shared a minute and the model allowed one start per minute. In the QuitoBench application traffic forecasting benchmark, N$^2$DBN had lower mean absolute error than PatchTST transformer and DLinear at hourly and 10-minute resolutions, with cross-scale coherence of at most $1.4\times10^{-14}\%$ compared to 4--18\%. Code and data are available at \url{https://github.com/MaaniBeigy/n2dbn}.
+Web, mobile, and wearable systems log human activity as timestamped events with durations. Dynamic Bayesian network (DBN) structure learning identifies such dependencies, and standard formulations fix one granularity and assume stationarity. Human activity logs violate both, since dependence changes over time and behaviors span minutes to weeks, and fitting one granularity at a time gives disagreeing answers. We present the nested non-stationary dynamic Bayesian network (N$^2$DBN) which models event starts and durations jointly under a zero-inflated negative binomial emission at the coarsest resolution and constrained Dirichlet-multinomial allocation below it, so coarser counts are deterministic sums needing no reconciliation. A regime chain and a latent factor model the non-stationarity, and variational Structural Expectation-Maximization with resolution-aware search learns the graph top-down across timescales. In simulated experiments with ground truth, it recovered more structure than eight published learners, among them hill climbing, greedy equivalence search, Granger, and Peter-Clark. It alone reached a structural error below the empty graph and on CalendarBench, whose generator declares known temporal patterns, it matched the strongest baselines on recovered rules with far fewer spurious edges. On LifeSnaps, the simulations preserved normalized trends and coarse-scale drift in the tested comparisons and reproduced weekly changepoints. Although the mean counts for gym, nap, sleep and walk slightly differed from the observed totals (1.5--6.3\%), survey responses were reproduced at 53\% because several records shared a minute and the model allowed one start per minute. In the QuitoBench application traffic forecasting benchmark, N$^2$DBN had lower mean absolute error than PatchTST and DLinear at hourly and 10-minute resolutions, with cross-scale coherence gap of at most $1.4\times10^{-14}\%$ compared to 4--18\%. Code and data are available at \url{https://github.com/MaaniBeigy/n2dbn}.
 
 \end{abstract}
 
@@ -209,14 +211,12 @@ Web, mobile, and wearable systems log human activity as timestamped events with 
 
 \section{Introduction}
 \label{sec:introduction}
-A behavioral event log records the start times and durations of labeled activity episodes, such as user interactions with mobile applications, website visits, or periods of physical activity captured by wearable sensors. The structure that emerges from such a log depends on the temporal lens through which we examine it. At the scale of minutes, we observe individual episode onsets. At the scale of hours, the same data are more naturally characterized by episode counts and the total time spent in each activity. At the scale of days or weeks, the log reveals broader behavioral patterns, such as non-stationary behavior including trends and seasonal effects, while abstracting away most fine-grained temporal detail. Therefore, by examining the same event log from different temporal perspectives, we can observe distinct patterns at different timescales. Each coarser temporal view must be an aggregation of a finer one, resulting in a nested hierarchy of mutually consistent temporal scales.
+A behavioral event log records the start times and durations of labeled activity episodes, such as user interactions with mobile applications, website visits, or periods of physical activity captured by wearable sensors. The structure that emerges from such a log depends on the temporal lens through which we examine it. At the scale of minutes, we observe individual episode onsets. At the scale of hours, the same data are more naturally characterized by episode counts and the total time spent in each activity. At the scale of days or weeks, the log reveals broader behavioral patterns, such as non-stationary behavior including trends and seasonal effects, while abstracting away most fine-grained temporal detail. Therefore, by examining the same event log from different temporal perspectives, we can observe distinct patterns at different timescales. Each coarser temporal view must be an aggregation of a finer one, resulting in a nested hierarchy of mutually consistent temporal scales (Figure~\ref{fig:teaser}).
 
 \begin{figure}[h]
   \centering
   \includegraphics[width=\columnwidth]{n2dbn.pdf}
-\caption{Progression of human behavior across timescales, the focus of non-stationary dynamic Bayesian networks (N$^2$DBN).}
-  % \Description{Enjoying the baseball game from the third-base
-  % seats. Ichiro Suzuki preparing to bat.}
+\caption{Progression of human behavior across timescales, the focus of nested non-stationary dynamic Bayesian networks (N$^2$DBN).}
   \label{fig:teaser}
 \end{figure}
 
@@ -224,7 +224,7 @@ Dynamic Bayesian networks (DBNs) are the natural starting point. DBNs are direct
 
 N$^2$DBN addresses this gap within a single generative formulation. It draws totals at the coarsest resolution and allocates them to successively finer epochs. Summing the resulting starts and durations recovers each coarser total. Non-stationary components and temporal dependencies can therefore be evaluated at their respective timescales without fitting independent models that may disagree on their implied aggregates. A resolution-aware variational Structural Expectation-Maximization (SEM) procedure jointly learns the dependency structure under these constraints. Thus, N$^2$DBN incorporates cross-resolution consistency into the probabilistic model itself, so separately estimated temporal views never have to be reconciled.
 
-The remainder of this paper is organized as follows. Section~\ref{sec:related-work} reviews related work. Section~\ref{sec:preliminaries} formulates the problem. Section~\ref{sec:methodology} introduces N$^2$DBN and presents the proposed algorithm for joint structure and parameter learning. Sections~\ref{sec:experiments}--\ref{sec:exp:forecast} evaluate structure recovery, cross-resolution coherence, and forecasting on benchmark data. Section~\ref{sec:case-study} presents a case study on the LifeSnaps dataset, an observed log with no ground-truth graph, and grades the learned structure, the fidelity of the simulated log, and the preservation of its non-stationary patterns. We conclude in section~\ref{sec:conclusions}.
+The remainder of this paper is organized as follows. Section~\ref{sec:related-work} reviews related work. Section~\ref{sec:preliminaries} formulates the problem. Section~\ref{sec:methodology} introduces N$^2$DBN and presents the proposed algorithm for joint structure and parameter learning. Sections~\ref{sec:experiments}--\ref{sec:exp:forecast} evaluate structure recovery, cross-resolution coherence, and forecasting on benchmark data. Section~\ref{sec:case-study} presents a case study on the LifeSnaps dataset, an observed log with no ground-truth graph, and grades the learned structure, the fidelity of the simulated log, and the preservation of its non-stationary patterns. We conclude in Section~\ref{sec:conclusions}.
 
 \section{Related Work}
 \label{sec:related-work}
@@ -260,7 +260,7 @@ Durations are counted in slots, the finest epochs. Counts and durations are then
     0\leq X_t^{(k,\ell)}&\leq n_k,\\
     X_t^{(k,\ell)}=0&\Longleftrightarrow
     Y_t^{(k,\ell)}=0, &
-    Y_t^{(k,\ell)}&\geq X_t^{(k,\ell)}.
+    Y_t^{(k,\ell)}&\geq X_t^{(k,\ell)},
   \end{aligned}
   \label{eq:atomic_support}
 \end{equation}
@@ -272,7 +272,7 @@ so the slot width allows at most one start per label, an epoch without a start h
   &=\sum_{t\in\operatorname{ch}_k(c)}Y_t^{(k,\ell)}.
   \label{eq:aggregation_constraints}
 \end{align}
-Having \(\mathcal{A}\) as the deterministic aggregation operator and \(Z^{(k)}=(X^{(k)},Y^{(k)})\) the whole fine-scale array, the known fold will be \((\mathcal{A}_kZ^{(k)})_c=\sum_{t\in\operatorname{ch}_k(c)}Z_t^{(k)}\). Its admissible fiber is \(\mathcal F_k(v)=\{u:\mathcal A_ku=v\text{ and }u \text{ satisfies Equation~\eqref{eq:atomic_support}}\}\). Thus, \(Z^{(k+1)}=\mathcal{A}_kZ^{(k)}\), and \(\mathcal F_k(v)\) contains exactly the admissible fine allocations of \(v\).
+Writing \(\mathcal{A}\) as the deterministic aggregation operator and \(Z^{(k)}=(X^{(k)},Y^{(k)})\) the whole fine-scale array, the known fold will be \((\mathcal{A}_kZ^{(k)})_c=\sum_{t\in\operatorname{ch}_k(c)}Z_t^{(k)}\). Its admissible fiber is \(\mathcal F_k(v)=\{u:\mathcal A_ku=v\text{ and }u \text{ satisfies Equation~\eqref{eq:atomic_support}}\}\). Thus, \(Z^{(k+1)}=\mathcal{A}_kZ^{(k)}\), and \(\mathcal F_k(v)\) contains exactly the admissible fine allocations of \(v\).
 
 Given \(Z^{(1:K)}\), \(\mathcal K^{(1:K)}\), and the fixed hierarchy, the problem is to estimate a resolution-specific temporal graph \(\mathcal G=\{\mathcal G^{(k)}\}_{k=1}^{K}\) and conditional parameters \(\Theta=\{\Theta^{(k)}\}_{k=1}^{K}\). The model must explain starts and durations jointly, distinguish lagged dependence from persistent change and same-epoch co-movement, and assign probability only to arrays that satisfy the aggregation identities. Let \(\mathfrak G_{\mathrm{adm}}\) be the set of positive-lag graphs defined by the eligible delays and in-degree bounds, and let \(\mathcal E^{(k)}\) be the learned edges at scale \(k\). The estimation problem is
 \begin{align}
@@ -350,10 +350,10 @@ N\(^{2}\)DBN generates the coarsest array and then unfolds it down the hierarchy
   Z^{(k)}&\sim W_k(\boldsymbol\eta^{(k)},\boldsymbol\zeta^{(k)},
   Z^{(k+1)};\Theta^{(k)}),
   \label{eq:top_down_generation}\\[-2pt]
-  \mathcal A_k Z^{(k)}&=Z^{(k+1)}\quad\text{almost surely}.
+  \mathcal A_k Z^{(k)}&=Z^{(k+1)}\quad\text{almost surely},
   \nonumber
 \end{align}
-for \(k=K-1,\ldots,1\), conditional on \(U^{(k)}\) and \(\mathcal K^{(k)}\) through Equation~\eqref{eq:predictor_scores}. Here \(E_K\) is the coarsest emission law. It maps the predictor scores \(\boldsymbol\eta^{(K)},\boldsymbol\zeta^{(K)}\) and the parameters \(\Theta^{(K)}\) to the coarsest array \(Z^{(K)}\) (Section~\ref{sec:nested_generative_model}). For \(k<K\), the allocation kernel \(W_k\) maps the predictor scores \(\boldsymbol\eta^{(k)},\boldsymbol\zeta^{(k)}\), the parent array \(Z^{(k+1)}\), and the parameters \(\Theta^{(k)}\) to the child array \(Z^{(k)}\). The following conditional law specifies \(W_k\) for the recovery generator. We proceed in chronological block order and fixed label order. Let \(N=X_c\), \(D=Y_c\) and index the \(m\) children by \(i\). All predictors use previously written entries of the fine arrays, with unwritten entries initialized to zero. Thus a lag can use an earlier label already drawn in the block. We write \(\mathrm{DM}(N,a)\) for the law obtained by drawing \(p\sim\mathrm{Dirichlet}(a)\) followed by \(z\sim\mathrm{Multinomial}(N,p)\).
+for \(k=K-1,\ldots,1\), conditional on \(U^{(k)}\) and \(\mathcal K^{(k)}\) through Equation~\eqref{eq:predictor_scores}. Here \(E_K\) is the coarsest emission law. It maps the predictor scores \(\boldsymbol\eta^{(K)},\boldsymbol\zeta^{(K)}\) and the parameters \(\Theta^{(K)}\) to the coarsest array \(Z^{(K)}\) (Equations~\eqref{eq:coarsest_zinb}--\eqref{eq:coarsest_duration}). For \(k<K\), the allocation kernel \(W_k\) maps the predictor scores \(\boldsymbol\eta^{(k)},\boldsymbol\zeta^{(k)}\), the parent array \(Z^{(k+1)}\), and the parameters \(\Theta^{(k)}\) to the child array \(Z^{(k)}\). The following conditional law specifies \(W_k\) for the recovery generator. We proceed in chronological block order and fixed label order. Let \(N=X_c\), \(D=Y_c\) and index the \(m\) children by \(i\). All predictors use previously written entries of the fine arrays, with unwritten entries initialized to zero. Thus a lag can use an earlier label already drawn in the block. We write \(\mathrm{DM}(N,a)\) for the law obtained by drawing \(p\sim\mathrm{Dirichlet}(a)\) followed by \(z\sim\mathrm{Multinomial}(N,p)\).
 
 If every selected count lag spans at least \(m\) epochs, draw preliminary counts \(z\sim\mathrm{DM}(N,\kappa_k w)\), where \(w=\mathrm{softmax}(\eta)\) over all children. Otherwise start with \(R=N\), where \(R\) is the remaining count to allocate. After child \(i\) draws \(z_i\) update \(R\leftarrow R-z_i\). The last child takes what is left. At child \(i\), recompute the scores over children \(i,\ldots,m\) using the current array and let \(u\) be the first weight of this suffix softmax. Draw
 \[
@@ -515,7 +515,7 @@ Empty graph & $0.000$ & $0.000$ & $11.02$ & $1.00$ \\
 
 N$^2$DBN achieved the highest mean $F_1$ at both truth-bearing scales and was the only method with lower structural Hamming distance (SHD) than the empty graph; all eight published learners exceeded the empty-graph SHD. Decomposing middle-scale recall in the same benchmark, the eight latent-free criteria recovered between \(0.504\) and \(1.000\) of the true self edges and at most \(0.194\) of the cross-label edges. N$^2$DBN recovered \(0.833\) and \(0.484\), respectively. Persistent regimes and factors can produce serial association without a lagged edge. The methods in Table~\ref{tab:exp-recovery} differ in both graph scoring and access to latent states. This comparison alone cannot isolate the contribution of nesting.
 
-\paragraph{Comparison with independent latent DBNs.} We reused the 54 simulated time series from Table~\ref{tab:exp-recovery}. Three replicates of each of the 18 scenarios (nine with a latent regime process and nine with a continuous latent factor). For each series, we fitted N$^2$DBN and independent latent DBNs using the first 70\% of complete coarse epochs. Both methods had the same latent dimensions, lag and degree bounds, penalties and fitting budgets. Each fit began with parameters estimated from training data and an empty graph, with parent selection based on the penalized score alone. At each independent resolution the emissions were ZINB counts and NB durations without parent totals or parent regime probabilities.
+\paragraph{Comparison with independent latent DBNs.} We reused the 54 simulated time series from Table~\ref{tab:exp-recovery} which are three replicates of each of the 18 scenarios (nine with a latent regime process and nine with a continuous latent factor). For each series, we fitted N$^2$DBN and independent latent DBNs using the first 70\% of complete coarse epochs. Both methods had the same latent dimensions, lag and degree bounds, penalties and fitting budgets. Each fit began with parameters estimated from training data and an empty graph, with parent selection based on the penalized score alone. At each independent resolution the emissions were ZINB counts and NB durations without parent totals or parent regime probabilities.
 
 Middle-scale mean \(F_1\) was \(0.629\) for the nested fit and \(0.189\) for the independent fit. The nested fit scored higher in 51 of 54 pairs. At the coarsest scale the means were \(0.457\) and \(0.442\), with 49 ties. Total SHD was lower for the nested fit in all 54 pairs (means \(9.09\) and \(21.69\), mean paired difference \(-12.59\)). With matched latent dimensions, the largest recovery gain occurred at the scale where the models differed in both allocation and conditioning on the parent scale. The comparison measures their joint contribution.
 
@@ -528,9 +528,9 @@ To test whether these orderings explain the recovery scores in Table~\ref{tab:ex
 
 CalendarBench \citep{calendarbench_2026} contains 12 weeks of simulated activity for 30 participants and 60 labels. The generator specifies three behavioral personas, with known trends, seasonal effects and temporal dependencies. For eight participants we fitted separate minute-scale Bernoulli start models and shifted NB duration marks with calendar predictors. Each participant had 64 replicate logs with the original horizon and observation mask. For each benchmark quantity, the coverage criterion was whether its realized value in the source log fell inside the central 90\% interval of the replicates.
 
-Counts and durations at each coarser resolution equalled the sums over child epochs in all 520 checks, as required for any log aggregated from individual events.
+Counts and durations at each coarser resolution equaled the sums over child epochs in all 520 checks, as required for any log aggregated from individual events.
 
-Of \(14\,066\) comparisons of daily episode counts, lengths, totals and calendar effects, \(12.6\%\) fell outside the central \(90\%\) simulation interval. In 1,022 cells the observation fell outside the entire range of all 64 replicates. Episode lengths and daily episode counts accounted for 337 of these cells each. For the prespecified behavioral comparisons, the intervals covered 11 of 13 weekly walking counts, all three weekday--weekend contrasts, all eight hourly walking bands and 12 of 13 weekly gym counts. None of these prespecified comparisons was rejected at the \(5\%\) level.
+Of 14,066 comparisons of daily episode counts, lengths, totals and calendar effects, \(12.6\%\) fell outside the central \(90\%\) simulation interval. In 1,022 cells the observation fell outside the entire range of all 64 replicates. Episode lengths and daily episode counts accounted for 337 of these cells each. For the prespecified behavioral comparisons, the intervals covered 11 of 13 weekly walking counts, all three weekday--weekend contrasts, all eight hourly walking bands and 12 of 13 weekly gym counts. None of these prespecified comparisons was rejected at the \(5\%\) level.
 
 \subsection{Forecast Coherence Across Temporal Resolutions}
 \label{sec:exp:coherence}
@@ -580,7 +580,7 @@ Chow--Liu tree & $0/3$ & $14$ \\
 \end{threeparttable}
 \end{table}
 
-Among the three daily edges, only the dependence of walking on the previous day's walking was recovered. N$^2$DBN and the strongest baselines each found this rule. They differed in false positives among the 42 independent labels (Table~\ref{tab:exp-external}). The Chow--Liu tree had 20 edges and recovered none of the three rules. The pooled N$^2$DBN search used the \(0.998\) quantile of a permutation null for 120 candidates per target, corresponding to an expected exceedance rate of about one in 480. The observed rate was \(0.002\). None of the methods recovered the seven-day gym rule. It was eligible at the week scale for N$^2$DBN at every cohort size and outside the daily learners' lag bounds. The preregistered recall prediction at 30 participants was \(0.604\), compared with observed recall of \(0.333\).
+Among the three daily rules, only the dependence of walking on the previous day's walking was recovered. N$^2$DBN and the strongest baselines each found this rule. They differed in false positives among the 42 independent labels (Table~\ref{tab:exp-external}). The Chow--Liu tree had 20 edges and recovered none of the three rules. The pooled N$^2$DBN search used the \(0.998\) quantile of a permutation null for 120 candidates per target, corresponding to an expected exceedance rate of about one in 480. The observed rate was \(0.002\). None of the methods recovered the seven-day gym rule. It was eligible at the week scale for N$^2$DBN at every cohort size and outside the daily learners' lag bounds. The preregistered recall prediction at 30 participants was \(0.604\), compared with observed recall of \(0.333\).
 
 \section{Forecasting Benchmark}
 \label{sec:exp:forecast}
@@ -600,23 +600,23 @@ Each fit used one series. Validation on July 22--23, 24--25 and 26--27 selected 
 \textit{Ten-minute counts} & MAE & $p$ & MSE & $p$ & Coh.\\
 \midrule
 N$^2$DBN & 0.450 & --- & 0.802 & --- & $7.3{\times}10^{-17}$\\
-DLinear & 0.491 & \boldmath{$<0.001$} & 0.791 & 0.253 & 0.181\\
-PatchTST & 0.507 & \boldmath{$<0.001$} & 0.931 & \textbf{0.037} & 0.0902\\
-Naive (last observation) & 0.833 & \boldmath{$<0.001$} & 1.904 & \boldmath{$<0.001$} & $0$\\
+DLinear & 0.491 & {\boldmath$<0.001$} & 0.791 & 0.253 & 0.181\\
+PatchTST & 0.507 & {\boldmath$<0.001$} & 0.931 & \textbf{0.037} & 0.0902\\
+Naive (last observation) & 0.833 & {\boldmath$<0.001$} & 1.904 & {\boldmath$<0.001$} & $0$\\
 Seasonal naive, daily & 0.456 & 0.242 & 1.257 & \textbf{0.029} & $0$\\
 \midrule
 \textit{Hourly totals} & MAE & $p$ & MSE & $p$ & Coh.\\
 \midrule
 N$^2$DBN & 0.549 & --- & 0.812 & --- & $1.4{\times}10^{-16}$\\
-DLinear & 0.583 & \boldmath{$<0.001$} & 0.753 & 0.170 & 0.0913\\
+DLinear & 0.583 & {\boldmath$<0.001$} & 0.753 & 0.170 & 0.0913\\
 PatchTST & 0.623 & \textbf{0.001} & 0.905 & \textbf{0.036} & 0.0359\\
-Naive (last observation) & 1.150 & \boldmath{$<0.001$} & 2.672 & \boldmath{$<0.001$} & $0$\\
+Naive (last observation) & 1.150 & {\boldmath$<0.001$} & 2.672 & {\boldmath$<0.001$} & $0$\\
 Seasonal naive, daily & 0.565 & 0.444 & 1.359 & 0.113 & $0$\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-In Table~\ref{tab:exp-forecast} we summed six predictions per hour, divided errors by each variable's training standard deviation (floor \(10^{-8}\)), and averaged absolute or squared errors across times and variables within series. The scored hourly errors are such sums, hence coherent by construction; the Coh. column comes from the same run and reports, for each panel, the median relative gap across the 40 series between that panel's forecasts summed one scale up and the method's own forecast at that scale (the deep models are fitted once per resolution), which N$^2$DBN's nested allocation makes zero up to machine precision. Because every method is scored on the same 40 series, we tested each baseline against N$^2$DBN with exact two-sided Wilcoxon signed-rank tests on the paired per-series errors, Holm-adjusted within each metric across the four baselines. N$^2$DBN's MAE was significantly lower than DLinear's, PatchTST's and the last-observation naive's at both resolutions (Holm-adjusted \(p<0.001\)), and its MSE was significantly lower than the naive's and PatchTST's at both resolutions and than the daily seasonal naive's at ten-minute resolution. The MAE difference against the daily seasonal naive and the MSE differences against DLinear were not significant. We reported medians because an abrupt drop on near-constant series 4308 let to extreme standardized hourly MAE for all methods (89.0--91.3).
+In Table~\ref{tab:exp-forecast} we summed six predictions per hour, divided errors by each variable's training standard deviation (floor \(10^{-8}\)), and averaged absolute or squared errors across times and variables within series. The scored hourly errors are such sums, hence coherent by construction; the Coh. column comes from the same run and reports, for each panel, the median relative gap across the 40 series between that panel's forecasts summed one scale up and the method's own forecast at that scale (the deep models are fitted once per resolution), which N$^2$DBN's nested allocation makes zero up to machine precision. Because every method was scored on the same 40 series, we tested each baseline against N$^2$DBN with exact two-sided Wilcoxon signed-rank tests on the paired per-series errors, Holm-adjusted within each metric across the four baselines. N$^2$DBN's MAE was significantly lower than DLinear's, PatchTST's and the last-observation naive's at both resolutions (Holm-adjusted \(p\le 0.001\)), and its MSE was significantly lower than the naive's and PatchTST's at both resolutions and than the daily seasonal naive's at ten-minute resolution. The MAE difference against the daily seasonal naive and the MSE differences against DLinear were not significant. We reported medians because an abrupt drop on near-constant series 4308 led to extreme standardized hourly MAE for all methods (89.0--91.3).
 
 \section{Case Study}
 \label{sec:case-study}
@@ -625,22 +625,22 @@ LifeSnaps is a four-month wearable and self-report study \citep{yfantidou_lifesn
 \subsection{Data and Preparation}
 \label{sec:case-study:data}
 
-Of 71 published participants, 60 had clean data in our derived event log and 51 meet the criteria of at least 56 observed days and 90\% day coverage. Each record covered eight weeks from the participant's first Monday (80,640 minute slots). Mean day coverage was \(0.985\) before masking. A day counted as observed if it contained any event. We excluded weeks with an unobserved day and simulated on the same schedule. On retained days, a zero denotes a minute without a recorded event for that label, which can include unrecorded episodes.
+Of 71 published participants, 60 had clean data in our derived event log and 51 met the criteria of at least 56 observed days and 90\% day coverage. Each record covered eight weeks from the participant's first Monday (80,640 minute slots). Mean day coverage was \(0.985\) before masking. A day counted as observed if it contained any event. We excluded weeks with an unobserved day and simulated on the same schedule. On retained days, a zero denotes a minute without a recorded event for that label, which can include unrecorded episodes.
 
-The six targets were gym, mindfulness, nap, sleep, survey response and walk. Calendar encodings and scheduled notifications were exogenous. We relabeled notification reads, mood surveys and step-goal surveys as \texttt{survey\_response}. On \(97.1\%\) of participant-days with survey activity, the read count equalled the sum of the other two counts. Positive durations were rounded to minutes with a one-minute floor. A nonpositive survey duration received a deterministic one- or two-second mark, which becomes one slot. That slot records the presence of a response and gives no measurement of time spent answering.
+The six targets were gym, mindfulness, nap, sleep, survey response and walk. Calendar encodings and scheduled notifications were exogenous. We relabeled notification reads, mood surveys and step-goal surveys as \texttt{survey\_response}. On \(97.1\%\) of participant-days with survey activity, the read count equalled the sum of the other two counts. Positive durations were rounded to minutes with a one-minute floor. A nonpositive survey duration received a deterministic one- or two-second mark, which became one slot. That slot records the presence of a response and gives no measurement of time spent answering.
 
-Minute totals sum all starts and durations of a label. The pooled fit used a Bernoulli response \(\mathbf 1\{X_t>0\}\) in observed at-risk minutes, a shifted NB mark for summed duration and hourly, daily and weekly predictors. It allows one simulated start per label and minute, followed by deterministic aggregation. The recovery experiment in Section~\ref{sec:exp:recovery} used the top-down allocation model.
+Minute totals sum all starts and durations of a label. The pooled fit used a Bernoulli response \(\mathbf 1\{X_t>0\}\) in observed at-risk minutes, a shifted NB mark for summed duration and hourly, daily and weekly predictors. It allowed one simulated start per label and minute, followed by deterministic aggregation. The recovery experiment in Section~\ref{sec:exp:recovery} used the top-down allocation model.
 
 \subsection{Structure, Fidelity, and Non-Stationarity}
 \label{sec:case-study:structure}
 
-The search scored $180$ candidates and accepted $23$ edges at a penalized threshold of $21.31$ nats (the natural-logarithm unit of information), against a permutation null with median $0.51$ nats and maximum $1604.0$ over the same candidate space. Of the $23$, sixteen were at the hour scale, twelve of them exogenous and four using the target's own past. The day scale contributed four and the week scale three, all of them were self edges. Every selected calendar relation was at the hour scale. The four hour-scale self edges and all seven day- and week-scale edges indicated dependence on the target's own past. These were associations in the full panel; the half-panel refits below measured their reproducibility.
+The search scored $180$ candidates and accepted $23$ edges at a penalized threshold of $21.31$ nats (the natural-logarithm unit of information), against a permutation null with median $0.51$ nats and maximum 1,604 over the same candidate space. Of the $23$, sixteen were at the hour scale, twelve of them exogenous and four using the target's own past. The day scale contributed four and the week scale three; all of them were self edges. Every selected calendar relation was at the hour scale. The four hour-scale self edges and all seven day- and week-scale edges indicated dependence on the target's own past. These were associations in the full panel; the half-panel refits below measured their reproducibility.
 
-We repeated the search on the same panel with calendar predictors omitted, included at their identifying scale, or included at every scale. A predictor's identifying scale is the finest resolution at which a parent epoch spans one full period of that predictor. The fitted graphs had 21, 23 and 25 edges, respectively. Including predictors at their identifying scale increased the penalized log likelihood by \(2295.64\) nats over the fit without them. Including them at every scale reduced it by \(33.90\) nats relative to the identifying-scale fit. Of 78 negative controls, 72 concerned edges into the exogenous notification variable, which were excluded by construction. None of the six eligible negative-control edges was selected. One of 362 candidates involving an independently sampled label was selected, a false-positive rate of \(0.003\). Of six prespecified positive controls, the fit recovered both hourly dependencies at lags one and two. It also selected a same-epoch notification read outside those controls.
+We repeated the search on the same panel with calendar predictors omitted, included at their identifying scale, or included at every scale. A predictor's identifying scale is the finest resolution at which a parent epoch spans one full period of that predictor. The fitted graphs had 21, 23 and 25 edges, respectively. Including predictors at their identifying scale increased the penalized log likelihood by 2,295.64 nats over the fit without them. Including them at every scale reduced it by \(33.90\) nats relative to the identifying-scale fit. Of 78 negative controls, 72 concerned edges into the exogenous notification variable, which were excluded by construction. None of the six eligible negative-control edges was selected. One of 362 candidates involving an independently sampled label was selected, a false-positive rate of \(0.003\). Of six prespecified positive controls, the fit recovered both hourly dependencies at lags one and two. It also selected a same-epoch notification read outside those controls.
 
 We refitted on $16$ complementary half-panels \citep{meinshausen_stability_2010}, and eight of the $23$ edges were reselected on at least three quarters, where the complementary-pairs bound allowed at most $0.66$ low-probability candidates above that threshold. This separated the reportable graph from the accepted set, since the three edges with the largest standardized effects were among the five least often reselected, and two lag-two self edges into \texttt{nap} reached effects of $19.2$ and $-145.0$ on columns with far too little information to determine them. A coefficient of that size reflected a nearly empty column, and stability selection removed it.
 
-All five simulated logs matched the 51 participants and their observation schedules. Count and duration aggregation errors were zero at every resolution. Table~\ref{tab:case-volume} compares the mean simulated episode counts over the five logs with the observed counts. Across all labels, simulated logs averaged \(9507.8\) episodes against \(14\,034\) observed (32.3\% fewer). Survey responses made up 72.4\% of observed episodes. In a separate audit of 51 participants over 2681 participant-days, \(10\,163\) survey records occupied 5229 participant-minutes, including 4011 with two to four records because of the merged events. Because of our finest-scale constraint of single record per minute, it retained only 51.5\% of survey events, close to the 53.3\% reproduced in simulation. For gym, nap, sleep and walk, the mean absolute log count ratio was 0.034 versus 0.137 for the intercept baseline. Moreover, mindfulness, the rarest label, was over-simulated because its episodes were concentrated in about 27\% of participants.
+All five simulated logs matched the 51 participants and their observation schedules. Count and duration aggregation errors were zero at every resolution. Table~\ref{tab:case-volume} compares the mean simulated episode counts over the five logs with the observed counts. Across all labels, simulated logs averaged 9,507.8 episodes against 14,034 observed (32.3\% fewer). Survey responses made up 72.4\% of observed episodes. In a separate audit of 51 participants over 2,681 participant-days, 10,163 survey records occupied 5,229 participant-minutes, including 4,011 with two to four records because of the merged events. Enforcing our finest-scale constraint of a single start per minute retained only 51.5\% of survey records, close to the 53.3\% reproduced in simulation. For gym, nap, sleep and walk, the mean absolute log count ratio was 0.034 versus 0.137 for the intercept baseline. Moreover, mindfulness, the rarest label, was over-simulated because its episodes were concentrated in about 27\% of participants.
 
 \begin{table}[t]
 \caption{Episode counts of the simulated LifeSnaps log against the observed one.}
@@ -653,17 +653,17 @@ Label & Observed & Drawn & N$^2$DBN & Baseline \\
 \midrule
 \texttt{gym} & $506$ & $498.6$ & $\mathbf{0.99}$ & $1.14$ \\
 \texttt{nap} & $214$ & $218.4$ & $\mathbf{1.02}$ & $1.24$ \\
-\texttt{sleep} & $1841$ & $1919.2$ & $\mathbf{1.04}$ & $1.12$ \\
-\texttt{walk} & $1243$ & $1321.0$ & $\mathbf{1.06}$ & $1.10$ \\
+\texttt{sleep} & $1{,}841$ & $1{,}919.2$ & $\mathbf{1.04}$ & $1.12$ \\
+\texttt{walk} & $1{,}243$  & $1{,}321.0$ & $\mathbf{1.06}$ & $1.10$ \\
 \texttt{mindfulness} & $68$ & $132.2$ & $1.94$ & $1.18$ \\
-\texttt{survey\_response} & $10\,162$ & $5418.4$ & $0.53$ & $0.56$ \\
+\texttt{survey\_response} & $10{,}162$ & $5{,}418.4$ & $0.53$ & $0.56$ \\
 \midrule
 \multicolumn{2}{l}{Mean $|\log$ ratio$|$, top four} & & $\mathbf{0.034}$ & $0.137$ \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}[flushleft]\footnotesize
 \item Observed counts are from the fidelity extract. Drawn counts are means over five simulated logs. The final columns give simulated-to-observed ratios. The observation audit used a separate extract.
-\item Summary, the mean absolute log ratio over \texttt{gym}, \texttt{nap}, \texttt{sleep} and \texttt{walk}.
+\item Bottom row, the mean absolute log ratio over \texttt{gym}, \texttt{nap}, \texttt{sleep} and \texttt{walk}.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
@@ -691,7 +691,7 @@ This research was supported in part by the iBeChange project (Grant No.~10113684
 
 N$^2$DBN is fitted to sensitive records of personal behavior. A fitted model can reproduce an individual's weekly activity pattern. LifeSnaps \citep{yfantidou_lifesnaps_2022} and anonymized application traffic \citep{xue_quitobench_2026} are public datasets collected under their respective consent procedures. For LifeSnaps we fitted a single cohort graph and report participant-level quantities only in aggregate. Synthetic logs should be treated as personal data while those patterns are identifiable. Models of habit persistence could also support manipulative interventions outside the original scope of consent.
 
-AI coding assistants (Claude Code, Anthropic, and Codex, OpenAI) were used in the implementation and documentation, and editing this manuscript; the authors take responsibility for the reported results. Overleaf's Writefull was used for grammar and spelling.
+AI coding assistants (Claude Code, Anthropic, and Codex, OpenAI) were used in the implementation, documentation, and editing of this manuscript; the authors take responsibility for the reported results. Overleaf's Writefull was used for grammar and spelling.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}
