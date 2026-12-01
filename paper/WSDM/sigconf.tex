@@ -50,6 +50,7 @@
 \usepackage{threeparttable}
 %% Pseudocode for the fit of sec:structure_parameter_learning.  `\parState`
 %% is a statement whose continuation lines keep the indentation of the block.
+\usepackage{balance}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \makeatletter
@@ -198,7 +199,7 @@ Web, mobile, and wearable systems log human activity as timestamped events with 
 %% Keywords. The author(s) should pick words that accurately describe
 %% the work being presented. Separate the keywords with commas.
 \keywords{dynamic Bayesian networks, non-stationary time series, multiscale modeling, human behavior modeling}
-\received{24 August 2026}
+% \received{24 August 2026}
 % \received[revised]{}
 % \received[accepted]{}
 
@@ -216,6 +217,7 @@ Web, mobile, and wearable systems log human activity as timestamped events with 
   \centering
   \includegraphics[width=\columnwidth]{n2dbn.pdf}
 \caption{Progression of human behavior across timescales, the focus of nested non-stationary dynamic Bayesian networks (N$^2$DBN).}
+\Description{A three-row diagram illustrating multi-scale human behavior. The top row shows three dynamic Bayesian network graphs labeled month, weekday, and hour, depicting temporal transitions across successive time steps at each scale. The middle row shows three corresponding green activity curves with shaded confidence bands over months 1 to 12, days Saturday through Friday, and hours 6 to 21. The bottom row displays a full-year calendar heatmap from January to December across Monday through Sunday, shaded in varying intensities of green.}
   \label{fig:teaser}
 \end{figure}
 
@@ -692,6 +694,7 @@ N$^2$DBN is fitted to sensitive records of personal behavior. A fitted model can
 AI coding assistants (Claude Code, Anthropic, and Codex, OpenAI) were used in the implementation, documentation, and editing of this manuscript; the authors take responsibility for the reported results. Overleaf's Writefull was used for grammar and spelling.
 
 \bibliographystyle{ACM-Reference-Format}
+\balance
 \bibliography{references}
 
 \end{document}
