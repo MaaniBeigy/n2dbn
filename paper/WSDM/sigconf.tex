@@ -547,21 +547,19 @@ For any common forecast history \(\mathcal H\), Equation~\eqref{eq:aggregation_c
 
 Across 22 scenarios with three replicates each, we multiplied the predicted parent totals by normalized child weights under the generating parameters. This gives coherent point predictions without integrating over capacity redistribution. For the independent fits we estimated emissions at each resolution and ran inference without parent messages. The mean gap across the 66 replicates was \(7.0\times10^{-16}\) episodes per coarse epoch and label for N$^2$DBN and \(5.06\) for the independent fits (median \(2.75\), maximum \(41.4\)).
 
-\subsection{Recovery of Ground-Truth Temporal Rules}
+\subsection{Recovery of Ground-Truth Temporal Edges}
 \label{sec:exp:external}
 
-The CalendarBench generator specifies six ground-truth temporal rules. Three are expressible at the day scale for every method. A fourth rule links gym activity seven days apart, one epoch at the week scale and outside the lag bound for the daily learners. We ran eight published structure learners on the same 30 records and fitted N$^2$DBN with cohorts of one to 30 participants.
-
-False positives were counted among edges into the 42 of 60 labels that are temporally independent by design (Table~\ref{tab:exp-external}). Full-graph precision is unavailable because the generator imposes additional temporal constraints beyond the six benchmark rules.
+We specified six ground-truth temporal rules based on CalendarBench. Three are expressible at the day scale for every method. A fourth rule links gym activity seven days apart, one epoch at the week scale and outside the lag bound for the daily learners. We ran eight published structure learners on the same 30 records and fitted N$^2$DBN with cohorts of one to 30 participants. Spurious, i.e., false-positive, edges were counted as edges into the 42 of 60 labels that have no temporal dependence by design (Table~\ref{tab:exp-external}). Full-graph precision is unavailable because the generator imposes additional temporal constraints beyond the declared six temporal relations.
 
 \begin{table}[t]
-\caption{Recovery of ground-truth temporal rules for 30 simulated CalendarBench participants.}
+\caption{Recovery of ground-truth temporal relations for 30 simulated CalendarBench participants.}
 \label{tab:exp-external}
 \small
 \begin{threeparttable}
 \begin{tabular}{lrr}
 \toprule
-Method & Rules found & Stationary edges \\
+Method & Edges found & Spurious edges \\
 \midrule
 N$^2$DBN & $\mathbf{1/3}$ & $\mathbf{3}$ \\
 \midrule
@@ -576,15 +574,13 @@ Chow--Liu tree & $0/3$ & $14$ \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}[flushleft]\footnotesize
-\item Rules found counts the three ground-truth rules expressible at the day scale. Stationary edges are edges into the 42 labels specified as temporally independent.
+\item Edges found counts the three ground-truth relations expressible at the day scale. Spurious edges are false-positive edges into the 42 temporally independent (i.e., stationary) labels.
 \item BIC, Bayesian information criterion. AIC, Akaike information criterion. BDeu, Bayesian Dirichlet equivalent uniform score. K2, the K2 Bayesian score. DYNOTEARS, the continuous-optimization dynamic structure learner.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
 
-Among the three daily rules, only the dependence of walking on the previous day's walking was recovered. N$^2$DBN and the strongest baselines each found this rule. They differed in false positives among the 42 independent labels (Table~\ref{tab:exp-external}). The Chow--Liu tree had 20 edges and recovered none of the three rules. The pooled N$^2$DBN search used the \(0.998\) quantile of a permutation null for 120 candidates per target, corresponding to an expected exceedance rate of about one in 480. The observed rate was \(0.002\).
-
-None of the methods recovered the seven-day gym rule. It was eligible at the week scale for N$^2$DBN at every cohort size and outside the daily learners' lag bounds. The preregistered recall prediction at 30 participants was \(0.604\), compared with observed recall of \(0.333\).
+Among the three daily edges, only the dependence of walking on the previous day's walking was recovered. N$^2$DBN and the strongest baselines each found this rule. They differed in false positives among the 42 independent labels (Table~\ref{tab:exp-external}). The Chow--Liu tree had 20 edges and recovered none of the three rules. The pooled N$^2$DBN search used the \(0.998\) quantile of a permutation null for 120 candidates per target, corresponding to an expected exceedance rate of about one in 480. The observed rate was \(0.002\). None of the methods recovered the seven-day gym rule. It was eligible at the week scale for N$^2$DBN at every cohort size and outside the daily learners' lag bounds. The preregistered recall prediction at 30 participants was \(0.604\), compared with observed recall of \(0.333\).
 
 \section{Forecasting Benchmark}
 \label{sec:exp:forecast}
