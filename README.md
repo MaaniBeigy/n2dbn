@@ -1,73 +1,92 @@
 # N²DBN: Nested Non-Stationary Dynamic Bayesian Networks
 
-The WSDM manuscript reports synthetic structure recovery with a top-down allocation model, QuitoBench point forecasts, and event-log studies with a finest-minute start and duration model. The experiment commands below use the implementations that produced those comparisons.
+[![DOI: 10.1145/3862322.3863893](https://img.shields.io/badge/DOI-10.1145%2F3862322.3863893-005A9C.svg)](https://doi.org/10.1145/3862322.3863893)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=flat&logo=python&logoColor=white)](docker/Dockerfile.cpu)
+[![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat&logo=docker&logoColor=white)](docker-compose.yml)
+[![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat&logo=numpy&logoColor=white)](https://numpy.org/)
+[![SciPy](https://img.shields.io/badge/SciPy-8CAAE6?style=flat&logo=scipy&logoColor=white)](https://scipy.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat&logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![MongoDB 7](https://img.shields.io/badge/MongoDB-7-47A248?style=flat&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-maani-FFDD00?style=flat&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/maani)
 
-## Paper experiments
+N²DBN learns how past events predict the counts and durations of later events at several time scales. It models changes in behavior over time and allocates event totals from coarser intervals to finer ones, so the counts and durations agree across resolutions.
 
-From the repository root on the server, record the input files and build the CPU image once, and again after any pull that changes source (the image bakes in the code; `compose run` does not rebuild it).
+## Reproduce the paper
+
+From the repository root, build the shared CPU image once for all experiments.
 
 ```bash
-git rev-parse HEAD
-sha256sum data/observed_lifesnaps_event_log.csv data/quito/test_min.parquet
-docker compose build tests
+docker compose build synthetic-structure-recovery
 ```
 
-The QuitoBench service fits all methods on the same 40 ten-minute series and evaluates a single 48-hour forecast at the published cutoff.
+Experiment outputs are written to `results/paper/<service-name>/`. The QuitoBench paired tests write into the forecast directory. The synthetic experiments generate their own inputs, and the repository includes the [CalendarBench event log and ground truth](data/dynamic_patterns/).
+
+### 1. Synthetic structure recovery (Table 1)
 
 ```bash
-docker compose run --rm lifesnaps-observation-audit
-docker compose run --rm latent-matched-recovery
+docker compose run --rm synthetic-structure-recovery   # Graph recovery and runtime
+docker compose run --rm latent-matched-recovery       # Comparison with independent latent DBNs
+docker compose run --rm benchmark-sortability         # Variance and R² sortability
+docker compose run --rm ordering-baselines            # Recovery using variable order alone
+```
+
+### 2. CalendarBench temporal rule recovery (Table 2)
+
+Table 2 compares N²DBN with eight structure learners on 30 simulated participants. It reports how many of three daily rules each method recovered and how many spurious edges it selected.
+
+```bash
+docker compose run --rm calendarbench-pooled-recovery      # N²DBN row
+docker compose run --rm calendarbench-structure-baselines  # Eight comparison rows
+```
+
+The paper also evaluates simulated behavior patterns and forecast agreement across time scales.
+
+```bash
+docker compose run --rm calendarbench-log-fidelity
+docker compose run --rm cross-resolution-coherence
+```
+
+### 3. QuitoBench traffic forecasting (Table 3)
+
+Download the ten-minute test split from [QuitoBench](https://huggingface.co/datasets/hq-bench/quitobench/blob/main/README.md). The first service fits the models on July 10–27, 2023 and forecasts July 28–29 for 40 series. The second reads those predictions and writes `forecast-paired-tests.csv` with the errors, paired tests and coherence measures.
+
+```bash
+mkdir -p data/quito
+curl -fL --retry 3 -o data/quito/test_min.parquet https://huggingface.co/datasets/hq-bench/quitobench/resolve/ed4bf8eea27862aa01a063393ee48732910ecd87/v20260315/test_min-00001-of-00001.parquet
 docker compose run --rm quito-ten-minute-forecast
+docker compose run --rm quito-paired-tests
 ```
 
-The LifeSnaps audit compares raw annotation counts with occupied participant-label-minutes on the observation mask used by the event model. Its `audit.json` records the source SHA-256, denominator for each label, simultaneous starts and duration recodings. The paired structure experiment writes `paired.csv` with both arms and their differences for each of 18 scenarios and three seeds. For Table 3, the [selection record](results/paper/quito-ten-minute-forecast/validation.json) contains the three training-period validation scores for each configuration and the [forecast scores](results/paper/quito-ten-minute-forecast/forecast-scores.json) contain per-series errors and their medians. The submitted LifeSnaps fit records input SHA-256 `fe8a2b019cec94b78968a40f55245eb8f5a6e4b5919eb6e94155eaafce10fb06`. The separate annotation audit cited in the text records `e3d372b60d6297413da2616e8e3b66ddd3803fec9afcd864b142cda14089f6b9`.
+### 4. LifeSnaps case study (Table 4)
 
-| Paper comparison | Compose service |
-| --- | --- |
-| Simulated structure recovery, Table 1 | `synthetic-structure-recovery` |
-| Ordering baselines and sortability measures | `ordering-baselines`, `benchmark-sortability` |
-| Recovery with matched latent orders | `latent-matched-recovery` |
-| CalendarBench log fidelity | `calendarbench-log-fidelity` |
-| Agreement across resolutions | `cross-resolution-coherence` |
-| CalendarBench declared-rule recovery | `calendarbench-pooled-recovery`, `calendarbench-structure-baselines` |
-| QuitoBench ten-minute and hourly forecasting | `quito-ten-minute-forecast`, `quito-paired-tests` |
-| LifeSnaps coverage, recoding and multiplicity | `lifesnaps-preparation`, `lifesnaps-observation-audit` |
-| LifeSnaps graph, falsification and half-panel stability | `lifesnaps-graph-stability` |
-| LifeSnaps simulation, volume and changepoints | `lifesnaps-log-fidelity` |
-
-Run a service with `docker compose run --rm SERVICE`. Set `JOBS` to choose the number of parallel fits in the QuitoBench, recovery and CalendarBench experiments. The QuitoBench fit uses July 10 through 27, then predicts all 288 ten-minute intervals on July 28 and 29. The hourly predictions are sums of six consecutive ten-minute predictions. Configuration selection uses the average of the median standardized MAEs at both resolutions on the three 48-hour validation windows beginning July 22, 24 and 26. The same rule selects the time-of-day mean's recency half-life. The archived arrays contain forecasts, observations and per-resolution training standard deviations in [ten-minute-forecasts.npz](results/paper/quito-ten-minute-forecast/ten-minute-forecasts.npz).
-
-For the selected N²DBN fit, the eligible delays were 1, 6 and 144 ten-minute intervals, 1 and 24 hours, and 1 day, with one parent allowed per target. Both deep models used 144 input intervals, a batch size of 16 and 25 epochs. The selected time-of-day mean averaged historical counts at each of the 144 clock times separately, halving the weight every two days.
-
-Run `docker compose run --rm quito-paired-tests` (or `python experiments/forecast_paired_tests.py` from the repository root) to reproduce the paired tests in Table 3 from the archived predictions. The benchmark's `forecast-paired-tests.csv` gives the point estimates, the paired differences (baseline error minus N²DBN error; a positive difference favors N²DBN), and exact two-sided Wilcoxon signed-rank p-values against N²DBN, Holm-adjusted within each error metric across the tabled baselines. The Coherence column of Table 3 comes from the same experiment: `quito-ten-minute-forecast` fits each method once per resolution (the deep models at every scale) and records the median relative coherence gaps (`coh_rel`, plus per-level `coh_k1_rel` ten-minute-to-hourly and `coh_k2_rel` hourly-to-daily) in the `coherence` block of [forecast-scores.json](results/paper/quito-ten-minute-forecast/forecast-scores.json), and `forecast-paired-tests.csv` carries them beside each estimate.
-
-## Data
-
-| Path                                      | Holds                                                                                                           | Shipped                    |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| `data/dynamic_patterns/`                | the declared benchmark: 30 simulated participants over 12 weeks, 60 labels, with its manifest                   | yes                        |
-| `data/observed_lifesnaps_event_log.csv` | the observed log derived from the LifeSnaps MongoDB dump                                                        | no, rebuild it (below)     |
-| `data/quito/`                           | QuitoBench `test_min.parquet` ([arXiv:2603.26017](https://arxiv.org/abs/2603.26017)) | no, supply the server's copy |
-
-## Rebuilding the LifeSnaps log
-
-The observed log is derived from the published LifeSnaps dump and is not redistributed here. Two services rebuild it, and the restore needs about 12 GiB of disk and runs once.
+Generate the event log locally from the [published LifeSnaps dataset](https://zenodo.org/records/6832242). The first command starts MongoDB and restores the study database. The second extracts Fitbit and survey events for the study participants and writes the CSV used by the four experiments below. Allow about 12 GiB of disk space for the restore.
 
 ```bash
-docker compose run --rm lifesnaps-restore   # fetch the dump, load it into mongo
-docker compose run --rm lifesnaps-build     # write data/observed_lifesnaps_event_log.csv
+docker compose run --rm lifesnaps-restore
+docker compose run --rm lifesnaps-build     # Writes data/observed_lifesnaps_event_log.csv
 ```
 
-`src/lifesnaps/event_log.py` holds the derivation and `src/lifesnaps/roster.txt` the 60 participants it keeps, in the order that numbers them.
-
-## Building the paper
-
 ```bash
-docker compose run --rm paper        # paper/WSDM/sigconf.pdf, the submission
+docker compose run --rm lifesnaps-preparation        # Participant coverage and observation windows
+docker compose run --rm lifesnaps-observation-audit  # Survey records, durations and events sharing a minute
+docker compose run --rm lifesnaps-graph-stability    # Graph estimation, controls and stability
+docker compose run --rm lifesnaps-log-fidelity       # Episode counts, trend, drift and changepoints
 ```
 
-## Running the test suite
+The [simulation results](results/exp16/exp16_results.json) and the [observation audit](results/paper/lifesnaps-observation-audit/audit.json) record the SHA-256 checksums of the two event-log extracts used in the paper.
 
-```bash
-docker compose run --rm tests
+## How to cite
+
+```bibtex
+@inproceedings{beigy2027n2dbn,
+  author    = {Beigy, Maani and Genga, Laura and Van Gorp, Pieter},
+  title     = {{N{$^2$}DBN}: Nested Non-Stationary Dynamic Bayesian Networks},
+  booktitle = {Proceedings of the Twentieth ACM International Conference on Web Search and Data Mining},
+  series    = {WSDM '27},
+  year      = {2027},
+  publisher = {Association for Computing Machinery},
+  location  = {Hong Kong, China},
+  doi       = {10.1145/3862322.3863893},
+  url       = {https://doi.org/10.1145/3862322.3863893}
+}
 ```
